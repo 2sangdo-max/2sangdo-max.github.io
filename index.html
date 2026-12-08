@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>S LEAGUE</title>
 <meta name="description" content="S LEAGUE 조기축구 · 경기 일정, 참석 신청, 팀 편성">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -142,6 +142,20 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:760px){.grid2,.board{grid-template-columns:minmax(0,1fr)}.pitch{max-width:440px;margin:0 auto}}
 @media(max-width:600px){.bibs{grid-template-columns:1fr 1fr}.nogo{grid-column:1/-1;min-height:52px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+[hidden]{display:none!important}
+.ic{display:none}
+@media(max-width:760px){
+.top{position:sticky;top:0;z-index:40;padding:10px 16px;box-shadow:0 1px 0 var(--line)}
+.top .row{flex-wrap:nowrap}
+.who{gap:6px;flex-wrap:nowrap}.who b{font-size:15px}.ghostbtn{padding:4px 10px;min-height:34px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;margin:0;max-width:none;background:#fff;border-top:1px solid var(--line);z-index:50;gap:0;padding-bottom:env(safe-area-inset-bottom);overflow:visible;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+nav a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 8px;font-size:12px;border-bottom:0;border-top:3px solid transparent}
+nav a.on{border-top-color:#b5d21b;color:var(--ink)}
+.ic{display:block;font-size:21px;line-height:1.1}
+main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.card{padding:14px;border-radius:14px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -168,11 +182,11 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
       <div class="who"><b id="myname"></b><span id="mygrade"></span><button class="ghostbtn" data-act="logout">나가기</button></div>
     </div>
     <nav>
-      <a href="#home" data-r="home">홈</a>
-      <a href="#match" data-r="match">이번 경기</a>
-      <a href="#attend" data-r="attend">출석률</a>
-      <a href="#board" data-r="board">전략판</a>
-      <a href="#members" data-r="members">회원</a>
+      <a href="#home" data-r="home"><span class="ic" aria-hidden="true">🏠</span>홈</a>
+      <a href="#match" data-r="match"><span class="ic" aria-hidden="true">⚽</span>이번 경기</a>
+      <a href="#attend" data-r="attend"><span class="ic" aria-hidden="true">📊</span>출석률</a>
+      <a href="#board" data-r="board"><span class="ic" aria-hidden="true">📋</span>전략판</a>
+      <a href="#members" data-r="members"><span class="ic" aria-hidden="true">👥</span>회원</a>
     </nav>
   </header>
   <main>
@@ -327,7 +341,7 @@ $('#lcancel').addEventListener('click',()=>{pendingName=null;$('#lnew').hidden=t
 let adminDocTried=false;
 function ensureAdminDoc(){if(adminDocTried||!S.me||S.members[S.me.key]||!admin())return;adminDocTried=true;
   w(()=>db.doc('members/'+S.me.key).set({name:S.me.name,grade:'회원',joined:today()}))}
-function logout(){S.me=null;store.set(null);$('#lname').value='';render()}
+function logout(){S.me=null;store.set(null);$('#lname').value='';history.replaceState(null,'',location.pathname);render();scrollTo(0,0)}
 
 /* ---------- 렌더 ---------- */
 function render(){
@@ -486,7 +500,7 @@ document.addEventListener('change',e=>{
   if(t.id==='fsel'&&S.board){S.board.formation=t.value;renderBoard();return saveBoard()}
   if(t.dataset.act==='grade'&&admin()){const k=t.dataset.k;if(S.members[k])w(()=>db.doc('members/'+k).update({grade:t.value}),'등급을 바꿨어요.')}
 });
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- 전략판 끌기 ---------- */
 let drag=null;
