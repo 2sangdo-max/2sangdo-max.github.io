@@ -274,6 +274,7 @@ nav a{border-radius:10px;transition:color .2s ease}
 .lbox svg{filter:drop-shadow(0 8px 14px rgba(120,160,40,.22))}
 .lbox input{border:1px solid rgba(22,32,27,.12);border-radius:16px;background:#fff}
 .lbox .btn{border-radius:16px}
+.lbox .lrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lbox .lrow .btn{width:100%;min-width:0;white-space:nowrap}
 /* page transitions */
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 main>section:not([hidden]),.lbox{animation:vin .32s cubic-bezier(.2,.7,.2,1)}
@@ -305,11 +306,11 @@ body.adm .top{background:rgba(31,42,36,.94)}
     <div id="lpw" hidden style="margin-top:12px">
       <p style="margin:0 0 10px">🔒 <b id="lpwname"></b> 님은 관리자예요. 비밀번호를 입력해 주세요.</p>
       <input id="lpwin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="비밀번호" aria-label="관리자 비밀번호">
-      <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn pri" id="lpwgo" style="flex:1">확인</button><button type="button" class="btn" id="lpwcancel">취소</button></div>
+      <div class="lrow" style="margin-top:8px"><button type="button" class="btn pri" id="lpwgo">확인</button><button type="button" class="btn" id="lpwcancel">취소</button></div>
     </div>
     <div id="lnew" hidden style="margin-top:12px">
       <p style="margin:0 0 10px"><b id="lnewname"></b> 이름은 처음이에요. 준회원으로 새로 등록할까요?</p>
-      <div style="display:flex;gap:8px"><button type="button" class="btn pri" id="lreg" style="flex:1">등록하기</button><button type="button" class="btn" id="lcancel">취소</button></div>
+      <div class="lrow"><button type="button" class="btn pri" id="lreg">등록하기</button><button type="button" class="btn" id="lcancel">취소</button></div>
     </div>
     <p class="lnote">*정보 노출 및 유포하시는 경우를 포함한 어플에서 발생하는 모든 책임은 사용자에게 있습니다.</p>
   </form>
