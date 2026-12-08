@@ -153,6 +153,8 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 .pchip b{font-size:11px;color:var(--mut)}.pchip i{font-style:normal;font-weight:800;color:var(--grass);font-size:12px}
 .addrow{display:flex;align-items:center;gap:6px;padding:9px 0;border-top:1px solid var(--line)}.addrow .an{flex:1;min-width:0}.addrow .gr{color:var(--grass)}.tag{font-size:11px;background:#fff3c4;border-radius:6px;padding:1px 6px;font-weight:700}
 #addFilter{display:flex}#addFilter button{flex:1;white-space:nowrap;padding:0 8px}
+.addrow2{padding:10px 0;border-top:1px solid var(--line)}.ar1{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.ar2{display:grid;grid-template-columns:1fr 1.3fr;gap:6px;margin-top:6px}.ar3{display:flex;gap:6px;align-items:center;margin-top:6px}.ar3 .sp{flex:1}
+.msel{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;padding:0 8px;font-size:14px;font-weight:600;width:100%}
 .admcard{border:1.5px solid #1f2a24;background:linear-gradient(180deg,#fafcf7,#fff)}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}.btn.sm.A{background:var(--a);border-color:var(--a)}.btn.sm.B{background:var(--b);border-color:var(--b)}
 
@@ -273,7 +275,7 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
         <h2>인원 추가 · 팀 밸런스 <span class="badge g-관리자">관리자만</span></h2>
         <div id="addScore"></div>
         <div style="display:flex;gap:8px;margin-top:10px"><input id="addName" maxlength="20" placeholder="새 인원 이름 (기록이 계속 남아요)" style="flex:1;min-width:0;min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px"><button class="btn pri" data-act="addperson">등록</button></div>
-        <p class="mut sm" style="margin:6px 0 0">경기에는 자동으로 들어가지 않아요. 매 경기마다 이름 옆 <b>+S1 / +S2</b>를 눌러 주세요.</p>
+        <p class="mut sm" style="margin:6px 0 0">등급을 직접 지정하면 본인 평가보다 우선해서 팀 점수에 반영돼요. 경기에는 자동으로 들어가지 않아요. 매 경기마다 이름 옆 <b>+S1 / +S2</b>를 눌러 주세요.</p>
         <div class="seg" id="addFilter" style="margin-top:10px"></div>
         <div id="addList" style="margin-top:8px"></div>
       </div>
@@ -483,8 +485,8 @@ const RS=[{"k": "pace", "n": "스피드", "d": "달리기 속도와 순간 가�
 const myRate=()=>((S.members[S.me.key]||{}).rate)||{};
 /* 점수: A1=100 A2=85 A3=70 A4=55 A5=40, 미평가=70(A3) */
 const PTS=v=>40+(v-1)*15;
-const pScore=k=>{const r=(S.members[k]||{}).rate||{};const vs=RS.map(s=>r[s.k]).filter(Boolean);return vs.length?Math.round(vs.reduce((a,v)=>a+PTS(v),0)/vs.length):null};
-const pGrade=k=>{const r=(S.members[k]||{}).rate||{};const vs=RS.map(s=>r[s.k]).filter(Boolean);return vs.length?'A'+(6-Math.round(vs.reduce((a,v)=>a+v,0)/vs.length)):null};
+const pScore=k=>{const ag=(S.members[k]||{}).adminGrade;if(ag)return PTS(ag);const r=(S.members[k]||{}).rate||{};const vs=RS.map(s=>r[s.k]).filter(Boolean);return vs.length?Math.round(vs.reduce((a,v)=>a+PTS(v),0)/vs.length):null};
+const pGrade=k=>{const ag=(S.members[k]||{}).adminGrade;if(ag)return 'A'+(6-ag);const r=(S.members[k]||{}).rate||{};const vs=RS.map(s=>r[s.k]).filter(Boolean);return vs.length?'A'+(6-Math.round(vs.reduce((a,v)=>a+v,0)/vs.length)):null};
 const teamScore=ps=>ps.length?Math.round(ps.reduce((a,e)=>a+(pScore(e.key)??70),0)/ps.length):null;
 function radarSvg(v){
   const cx=150,cy=135,R=92,n=6,pt=(i,r)=>{const a=(-90+60*i)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
@@ -673,7 +675,7 @@ function rAdminRate(){
   $('#asum').innerHTML=!m?'':done?`<span>종합 <b>A${6-Math.round(avg)}</b></span><span class="mut">평균 A${(6-avg).toFixed(1)} · ${done}/6 항목</span>`:'<span class="mut">아직 평가하지 않았어요.</span>';
   $('#acrit').innerHTML=done?`<ul class="rcrit">${RS.map(s=>`<li><b>${s.n}</b> ${v[s.k]?'A'+(6-v[s.k])+' · '+esc(s.c[v[s.k]-1]):'<span class="mut">-</span>'}</li>`).join('')}</ul>`:'';
 }
-const lastPos=k=>{const es=Object.values(S.entries).filter(e=>e.key===k&&e.pos).sort((a,b)=>a.date<b.date?1:-1);return es.length?es[0].pos:''};
+const lastPos=k=>{const es=Object.values(S.entries).filter(e=>e.key===k&&e.pos).sort((a,b)=>a.date<b.date?1:-1);return es.length?es[0].pos:((S.members[k]||{}).pref||'')};
 function rAddList(M){
   const box=$('#addbox');box.hidden=!admin()||!M;if(box.hidden)return;
   const L=entriesFor(M.date);const a=L.filter(e=>e.team==='A'),b=L.filter(e=>e.team==='B');const sa=teamScore(a),sb=teamScore(b);
@@ -685,9 +687,13 @@ function rAddList(M){
   if(f==='out')xs=xs.filter(([k])=>{const e=S.entries[eid(M.date,k)];return !e||e.team==='X'});
   xs.sort((x,y)=>(y[1].added?(y[1].addedAt||1):0)-(x[1].added?(x[1].addedAt||1):0)||x[1].name.localeCompare(y[1].name,'ko'));
   $('#addList').innerHTML=xs.length?xs.map(([k,m])=>{const e=S.entries[eid(M.date,k)];const g=pGrade(k),sc=pScore(k);const pos=(e&&e.pos)||lastPos(k);const inT=e&&(e.team==='A'||e.team==='B');
-    return `<div class="addrow"><div class="an"><b>${esc(m.name)}</b>${m.added?' <span class="tag">추가</span>':''}<div class="mut sm">${g?`종합 <b class="gr">${g}</b> · ${sc}점`:'평가 전'} · ${pos?esc(pos):'포지션 미정'}${e&&e.team==='X'?' · 불참 신청':''}</div></div>
-    ${inT?`<span class="pchip ${e.team}">${tName(M,e.team)}</span><button class="btn sm" data-act="swapteam" data-id="${esc(eid(M.date,k))}">팀 변경</button><button class="btn sm" data-act="unentry" data-id="${esc(eid(M.date,k))}" aria-label="빼기">×</button>`
-      :`<button class="btn sm A" data-act="quickadd" data-k="${esc(k)}" data-t="A">+S1</button><button class="btn sm B" data-act="quickadd" data-k="${esc(k)}" data-t="B">+S2</button>`}</div>`}).join(''):`<span class="mut sm">${f==='out'?'모두 이번 경기에 들어가 있어요.':'아직 없어요.'}</span>`;
+    const ag=m.adminGrade||0;
+    const gsel=`<select class="msel" data-act="agrade" data-k="${esc(k)}" aria-label="등급"><option value="0"${!ag?' selected':''}>${(()=>{const r=m.rate||{};const vs=RS.map(s=>r[s.k]).filter(Boolean);return vs.length?'본인 '+('A'+(6-Math.round(vs.reduce((a,v)=>a+v,0)/vs.length))):'등급 -'})()}</option>${[5,4,3,2,1].map(v=>`<option value="${v}"${ag===v?' selected':''}>A${6-v} (지정)</option>`).join('')}</select>`;
+    const psel=`<select class="msel" data-act="apos" data-k="${esc(k)}" aria-label="포지션"><option value="">포지션</option>${POS.map(([c,l])=>`<option value="${c}"${pos===c?' selected':''}>${c} ${l}</option>`).join('')}</select>`;
+    return `<div class="addrow2"><div class="ar1"><b>${esc(m.name)}</b>${m.added?' <span class="tag">추가</span>':''}<span class="mut sm">${g?`${g} · ${sc}점`:'평가 전 · 70점'}${e&&e.team==='X'?' · 불참 신청':''}</span></div>
+    <div class="ar2">${gsel}${psel}</div>
+    <div class="ar3">${inT?`<span class="pchip ${e.team}">${tName(M,e.team)}</span><span class="sp"></span><button class="btn sm" data-act="swapteam" data-id="${esc(eid(M.date,k))}">팀 변경</button><button class="btn sm" data-act="unentry" data-id="${esc(eid(M.date,k))}" aria-label="빼기">×</button>`
+      :`<span class="sp"></span><button class="btn sm A" data-act="quickadd" data-k="${esc(k)}" data-t="A">+S1</button><button class="btn sm B" data-act="quickadd" data-k="${esc(k)}" data-t="B">+S2</button>`}</div></div>`}).join(''):`<span class="mut sm">${f==='out'?'모두 이번 경기에 들어가 있어요.':'아직 없어요.'}</span>`;
 }
 function rAdmin(M){$('#admwho').textContent=S.me.name+' 님';admMatchR(M);admChecksR(M);memList('#amlist',true);rAdminRate()}
 function rMembers(){memList('#mlist',false)}
@@ -736,6 +742,11 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='msel'){S.sel=t.value;return render()}
+  if((t.dataset.act==='agrade'||t.dataset.act==='apos')&&admin()){const k=t.dataset.k,m=S.members[k];if(!m)return;const M=curMatch();
+    if(t.dataset.act==='agrade'){const v=+t.value;m.adminGrade=v||null;rAddList(M);return w(()=>db.doc('members/'+k).update({adminGrade:v||null}),v?m.name+' 님 등급을 A'+(6-v)+'로 정했어요.':'본인 평가로 되돌렸어요.')}
+    const pv=t.value;const id=M&&eid(M.date,k);m.pref=pv;
+    if(M&&S.entries[id]&&S.entries[id].team!=='X'){S.entries[id].pos=pv;rAddList(M);return w(()=>db.doc('entries/'+id).update({pos:pv,at:Date.now()}),'포지션을 바꿨어요.')}
+    rAddList(M);return w(()=>db.doc('members/'+k).update({pref:pv}),'기본 포지션을 정했어요.')}
   if(t.id==='rsel'){S.rsel=t.value;return rAdminRate()}
   if(t.id==='fsel'&&S.board){S.board.formation=t.value;renderBoard();return saveBoard()}
   if(t.dataset.act==='grade'&&admin()){const k=t.dataset.k;if(S.members[k])w(()=>db.doc('members/'+k).update({grade:t.value}),'등급을 바꿨어요.')}
