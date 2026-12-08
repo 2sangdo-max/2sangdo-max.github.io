@@ -274,6 +274,7 @@ nav a{border-radius:10px;transition:color .2s ease}
 .lbox svg{filter:drop-shadow(0 8px 14px rgba(120,160,40,.22))}
 .lbox input{border:1px solid rgba(22,32,27,.12);border-radius:16px;background:#fff}
 .lbox .btn{border-radius:16px}
+.lrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lrow2 .btn{width:100%}
 .lbox .lrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lbox .lrow .btn{width:100%;min-width:0;white-space:nowrap}
 /* page transitions */
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -425,7 +426,8 @@ body.adm .top{background:rgba(31,42,36,.94)}
               <button class="btn pri" data-act="auto">포지션대로 자동 배치</button>
               <button class="btn" data-act="clear">모두 벤치로</button>
             </div>
-            <p class="mut sm">선수를 끌어서 경기장에 놓으세요. 경기장 밖으로 빼면 벤치로 돌아가요. 바꾼 내용은 바로 저장되고 모두에게 보여요.</p>
+            <div class="lrow2" style="margin-top:8px"><button class="btn" id="bundo" data-act="undo" disabled>↶ 이전으로</button><button class="btn" id="breset" data-act="reset" disabled>⟲ 처음 배치로</button></div>
+            <p class="mut sm">누구나 선수를 끌어서 배치할 수 있어요. 경기장 밖으로 빼면 벤치로 돌아가요. 바꾼 내용은 바로 저장되고 모두에게 보여요. 잘못 옮겼으면 <b>이전으로</b>, 다른 분이 저장해 둔 배치로 돌리려면 <b>처음 배치로</b>를 눌러 주세요.</p>
             <div id="tscore" class="tscore"></div>
             <h3 style="margin:14px 0 0;font-size:16px">벤치</h3>
             <div class="bench" id="bench"></div>
@@ -671,9 +673,10 @@ function admChecksR(M){
 function boardSub(M){
   const key=M?M.date+'_'+S.bTeam:null;if(key===S.bKey)return;
   if(S.bUnsub){S.bUnsub();S.bUnsub=null}
-  S.bKey=key;S.board=null;if(!key)return;
+  S.bKey=key;S.board=null;S.bHist=[];S.bBase=null;if(!key)return;
   S.bUnsub=db.doc('boards/'+key).onSnapshot(s=>{const d=s.exists?s.data():null;
     S.board={formation:(d&&FORM[d.formation])?d.formation:'4-4-2',spots:d&&d.spots?JSON.parse(JSON.stringify(d.spots)):{},by:d&&d.by,at:d&&d.at};
+    if(!S.bBase||(d&&d.by&&S.me&&d.by!==S.me.name))S.bBase={formation:S.board.formation,spots:JSON.parse(JSON.stringify(S.board.spots)),by:S.board.by};
     if(!drag)renderBoard()},()=>toast('전략판을 불러오지 못했어요.'));
 }
 const players=()=>{const M=curMatch();return M?entriesFor(M.date).filter(e=>e.team===S.bTeam):[]};
@@ -729,12 +732,15 @@ function renderBoard(){
   const bench=ps.filter(e=>!sp[e.key]);
   $('#bench').innerHTML=bench.length?bench.map(e=>tok(e)).join(''):`<span class="mut sm">${ps.length?'모두 경기장에 있어요.':'이 팀을 고른 사람이 아직 없어요.'}</span>`;
   $('#bby').textContent=B.by?`마지막 수정: ${B.by}`:'';
-  rScore(M);rGroups(M);
+  rScore(M);rGroups(M);updHist();
 }
 let bq=Promise.resolve();
+function pushHist(){if(!S.board)return;S.bHist=S.bHist||[];S.bHist.push(JSON.stringify({formation:S.board.formation,spots:S.board.spots}));if(S.bHist.length>30)S.bHist.shift();updHist()}
+function updHist(){const u=$('#bundo');if(u)u.disabled=!(S.bHist&&S.bHist.length);const r=$('#breset');if(r)r.disabled=!S.bBase}
 function saveBoard(){if(!S.bKey||!S.board)return;const key=S.bKey,data={formation:S.board.formation,spots:S.board.spots,by:S.me.name,at:Date.now()};
   bq=bq.then(()=>w(()=>db.doc('boards/'+key).set(data)))}
 function autoPlace(){
+  pushHist();
   const F=FORM[S.board.formation];const ps=players();const used=new Set();const taken=new Array(F.length).fill(null);
   const pass=test=>F.forEach((s,i)=>{if(taken[i])return;const p=ps.find(e=>!used.has(e.key)&&test(e,s[0]));if(p){used.add(p.key);taken[i]=p}});
   pass((e,c)=>e.pos===c);pass((e,c)=>GRP[e.pos]&&GRP[e.pos]===GRP[c]);pass((e,c)=>c!=='GK'&&e.pos!=='GK');pass(()=>true);
@@ -815,7 +821,9 @@ document.addEventListener('click',async e=>{
   if(a==='pg'){S.pg=b.dataset.g;return rGroups(curMatch())}
   if(a==='bteam'){S.bTeam=b.dataset.t;return rBoard(M)}
   if(a==='auto'&&S.board)return autoPlace();
-  if(a==='clear'&&S.board){S.board.spots={};renderBoard();return saveBoard()}
+  if(a==='undo'&&S.board&&S.bHist&&S.bHist.length){const s=JSON.parse(S.bHist.pop());S.board.formation=s.formation;S.board.spots=s.spots;renderBoard();updHist();return saveBoard()}
+  if(a==='reset'&&S.board&&S.bBase){pushHist();S.board.formation=S.bBase.formation;S.board.spots=JSON.parse(JSON.stringify(S.bBase.spots));renderBoard();toast(S.bBase.by?S.bBase.by+' 님이 저장한 배치로 돌아갔어요.':'처음 배치로 돌아갔어요.');return saveBoard()}
+  if(a==='clear'&&S.board){pushHist();S.board.spots={};renderBoard();return saveBoard()}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
@@ -826,7 +834,7 @@ document.addEventListener('change',e=>{
     if(M&&S.entries[id]&&S.entries[id].team!=='X'){S.entries[id].pos=pv;rAddList(M);return w(()=>db.doc('entries/'+id).update({pos:pv,at:Date.now()}),'포지션을 바꿨어요.')}
     rAddList(M);return w(()=>db.doc('members/'+k).update({pref:pv}),'기본 포지션을 정했어요.')}
   if(t.id==='rsel'){S.rsel=t.value;return rAdminRate()}
-  if(t.id==='fsel'&&S.board){S.board.formation=t.value;renderBoard();return saveBoard()}
+  if(t.id==='fsel'&&S.board){pushHist();S.board.formation=t.value;renderBoard();return saveBoard()}
   if(t.dataset.act==='grade'&&admin()){const k=t.dataset.k;if(S.members[k])w(()=>db.doc('members/'+k).update({grade:t.value}),'등급을 바꿨어요.')}
 });
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
@@ -844,7 +852,7 @@ const endDrag=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;d.g.remove();d
     if(best)[x,y]=best;
     sp[d.k]={x:Math.round(Math.min(96,Math.max(4,x))*10)/10,y:Math.round(Math.min(97,Math.max(3,y))*10)/10};
   }else delete sp[d.k];
-  S.board.spots=sp;renderBoard();saveBoard()};
+  pushHist();S.board.spots=sp;renderBoard();saveBoard()};
 window.addEventListener('pointerup',e=>endDrag(e,false));
 window.addEventListener('pointercancel',e=>endDrag(e,true));
 
