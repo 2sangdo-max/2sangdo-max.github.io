@@ -142,7 +142,14 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 @media(max-width:760px){.grid2,.board{grid-template-columns:minmax(0,1fr)}.pitch{max-width:440px;margin:0 auto}}
 @media(max-width:600px){.bibs{grid-template-columns:1fr 1fr}.nogo{grid-column:1/-1;min-height:52px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 [hidden]{display:none!important}
-.wx{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap}.wx:empty{display:none}#mwx{margin-left:8px}
+.wx{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap}.wx:empty{display:none}.mboxes{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;width:100%}
+.mbox{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(181,210,27,.13);border:1px solid rgba(95,158,53,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mbox.wxbox{background:rgba(92,196,239,.14);border-color:rgba(92,196,239,.3)}
+.mbox .mk{font-size:12px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.mbox .mv{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.mbox .ms{color:var(--mut);font-size:13px}
+.wrow{display:flex;align-items:center;gap:8px}
+.wi.wbig{font-size:30px}
 .wi{display:inline-block;font-size:16px;line-height:1;vertical-align:-2px}
 .w-sun{animation:wspin 8s linear infinite}
 .w-part,.w-cloud,.w-fog{animation:wdrift 3s ease-in-out infinite alternate}
@@ -213,7 +220,7 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
       </div>
       <div class="tiles" id="htiles"></div>
     </section>
-    <div class="mbar" id="mbar"><select id="msel" aria-label="경기 선택"></select><span id="minfo" class="mut"></span><span class="wx" id="mwx"></span></div>
+    <div class="mbar" id="mbar"><select id="msel" aria-label="경기 선택"></select><div class="mboxes"><div class="mbox" id="minfo"></div><div class="mbox wxbox" id="mwx"></div></div></div>
 
     <section id="v-match">
       <div id="mempty"></div>
@@ -373,13 +380,15 @@ const wxKind=c=>c===0?'sun':c<=2?'part':c===3?'cloud':c<=48?'fog':c<=67||(c>=80&
 const wxWord=c=>c===0?'맑음':c<=2?'구름 조금':c===3?'흐림':c<=48?'안개':c<=67||(c>=80&&c<=82)?'비':c<=77||c===85||c===86?'눈':'뇌우';
 function fillWx(){
   const els=[...document.querySelectorAll('[data-wx]')].filter(e=>e.dataset.wx);if(!els.length)return;
-  if(WX==='err'){for(const el of els)el.textContent='날씨 정보를 불러오지 못했어요';return}
-  if(!WX){for(const el of els)if(!el.textContent)el.textContent='날씨 불러오는 중…';if(!wxP)wxP=fetch('https://api.open-meteo.com/v1/forecast?latitude=37.598&longitude=127.178&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FSeoul&forecast_days=16')
+  const box=(el,html)=>{el.innerHTML=el.classList.contains('wxbox')?'<div class="mk">날씨 · 20~22시</div>'+html:html};
+  if(WX==='err'){for(const el of els)box(el,el.classList.contains('wxbox')?'<div class="ms">불러오지 못했어요</div>':'날씨 정보를 불러오지 못했어요');return}
+  if(!WX){for(const el of els)if(!el.textContent)box(el,el.classList.contains('wxbox')?'<div class="ms">불러오는 중…</div>':'날씨 불러오는 중…');if(!wxP)wxP=fetch('https://api.open-meteo.com/v1/forecast?latitude=37.598&longitude=127.178&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FSeoul&forecast_days=16')
     .then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{if(!j.hourly||!j.hourly.time)throw Error('no data');WX=j.hourly;fillWx()}).catch(e=>{console.warn('weather',e);WX='err';fillWx()});return}
   for(const el of els){const d=el.dataset.wx;const i=WX.time.indexOf(d+'T20:00');
-    if(i<0){el.textContent='';continue}
+    if(i<0){if(el.classList.contains('wxbox'))box(el,'<div class="ms">아직 예보가 없어요</div>');else el.textContent='';continue}
     const t=Math.round((WX.temperature_2m[i]+WX.temperature_2m[i+1])/2),pp=Math.max(WX.precipitation_probability[i]||0,WX.precipitation_probability[i+1]||0),c=WX.weather_code[i];
-    el.innerHTML=`<span class="wi w-${wxKind(c)}" aria-hidden="true">${wxIcon(c)}</span> ${wxWord(c)} ${t}° · 강수 ${pp}%`;el.title='경기 시간(20~22시) 예보';}
+    if(el.classList.contains('wxbox'))box(el,`<div class="wrow"><span class="wi wbig w-${wxKind(c)}" aria-hidden="true">${wxIcon(c)}</span><span class="mv">${t}°</span></div><div>${wxWord(c)}</div><div class="ms">강수 ${pp}%</div>`);
+    else el.innerHTML=`<span class="wi w-${wxKind(c)}" aria-hidden="true">${wxIcon(c)}</span> ${wxWord(c)} ${t}° · 강수 ${pp}%`;el.title='경기 시간(20~22시) 예보';}
 }
 setInterval(()=>{WX=null;wxP=null},3*3600*1000);
 /* ---------- 렌더 ---------- */
@@ -396,7 +405,7 @@ function render(){
   $('#mbar').hidden=r==='members'||r==='home';
   $('#msel').innerHTML=S.matches.length?S.matches.slice().reverse().map(x=>`<option value="${esc(x.date)}"${x.date===S.sel?' selected':''}>${esc(fmt(x.date))}${x.date===today()?' · 오늘':''}</option>`).join(''):'<option>경기 없음</option>';
   const M=curMatch();
-  $('#minfo').textContent=M?[M.time,M.place,M.closed?'팀 선택 마감':''].filter(Boolean).join(' · '):'';$('#mwx').dataset.wx=M?M.date:'';
+  $('#minfo').innerHTML=M?`<div class="mk">경기 일정</div><div class="mv">${esc(fmt(M.date))}</div><div>${esc(M.time||'')}</div><div class="ms">${esc(M.place||'')}</div>${M.closed?'<div class="ms" style="color:var(--bad)">팀 선택 마감</div>':''}`:'';$('#mwx').dataset.wx=M?M.date:'';$('#mwx').parentNode.hidden=!M;if(M&&!$('#mwx').innerHTML)$('#mwx').innerHTML='<div class="mk">날씨</div><div class="ms">불러오는 중…</div>';
   if(r==='home')rHome();else if(r==='match')rMatch(M);else if(r==='attend')rAttend(M);else if(r==='board')rBoard(M);else rMembers();
 }
 
