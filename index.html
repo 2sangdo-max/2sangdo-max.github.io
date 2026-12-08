@@ -215,8 +215,8 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
         <h3 style="margin:18px 0 8px">새 경기일 만들기</h3>
         <div class="form">
           <label>날짜<input type="date" id="fDate"></label>
-          <label>시간<input type="time" id="fTime" value="07:00"></label>
-          <label>장소<input id="fPlace" maxlength="40" placeholder="예: 시민운동장"></label>
+          <label>시간<input type="time" id="fTime" value="20:00"></label>
+          <label>장소<input id="fPlace" maxlength="40" value="일패근린공원축구장"></label>
           <label>1팀 이름<input id="fA" maxlength="12" value="주황"></label>
           <label>2팀 이름<input id="fB" maxlength="12" value="파랑"></label>
           <button class="btn pri" data-act="mkmatch">경기 만들기</button>
@@ -308,6 +308,16 @@ const entriesFor=d=>Object.values(S.entries).filter(e=>e.date===d);
 const tName=(M,t)=>esc(t==='A'?(M.teamA||'주황'):(M.teamB||'파랑'));
 const route=()=>{const h=location.hash.slice(1);return['home','match','attend','board','members'].includes(h)?h:'home'};
 
+const PLACE='일패근린공원축구장';
+const span=t=>{if(!t||t.includes('~'))return t;const[a,b]=t.split(':').map(Number);return t+'~'+String((a+2)%24).padStart(2,'0')+':'+String(b||0).padStart(2,'0')};
+let autoTried=false;
+function autoMatch(){if(autoTried||!db)return;autoTried=true;
+  const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7));
+  const s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(S.matches.some(x=>x.date===s))return;
+  const ref=db.doc('matches/'+s);
+  ref.get().then(g=>{if(!g.exists)return ref.set({date:s,time:'20:00~22:00',place:PLACE,teamA:'주황',teamB:'파랑',closed:false,auto:true})}).catch(()=>{});
+}
 function pickDate(){
   if(S.sel&&S.matches.some(x=>x.date===S.sel))return;
   const t=today();const up=S.matches.find(x=>x.date>=t);
@@ -479,7 +489,7 @@ document.addEventListener('click',async e=>{
   if(a==='pos'&&M){const id=eid(M.date,S.me.key);if(!S.entries[id])return;return w(()=>db.doc('entries/'+id).update({pos:b.dataset.p,at:Date.now()}))}
   if(!admin()&&['mkmatch','close','delmatch','addto','unentry','noshow','delmem'].includes(a))return;
   if(a==='mkmatch'){const d=$('#fDate').value;if(!d)return toast('날짜를 골라 주세요.');if(S.matches.some(x=>x.date===d))return toast('그 날짜 경기가 이미 있어요.');
-    const ok=await w(()=>db.doc('matches/'+d).set({date:d,time:$('#fTime').value||'',place:norm($('#fPlace').value),teamA:norm($('#fA').value)||'주황',teamB:norm($('#fB').value)||'파랑',closed:false}),'경기를 만들었어요.');
+    const ok=await w(()=>db.doc('matches/'+d).set({date:d,time:span($('#fTime').value||''),place:norm($('#fPlace').value),teamA:norm($('#fA').value)||'주황',teamB:norm($('#fB').value)||'파랑',closed:false}),'경기를 만들었어요.');
     if(ok){S.sel=d;render()}return}
   if(a==='close'&&M)return w(()=>db.doc('matches/'+M.date).update({closed:!M.closed}),M.closed?'다시 열었어요.':'마감했어요.');
   if(a==='delmatch'&&M){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제돼요';return}
@@ -525,7 +535,7 @@ window.addEventListener('pointercancel',e=>endDrag(e,true));
   try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){db=null}
   if(!db){clearTimeout(lt);$('#lmsg').textContent='데이터 저장소에 연결하지 못했어요. 새로고침해 주세요.';return}
   const first=new Set();
-  const mark=k=>{first.add(k);if(first.size===4&&!S.ready){S.ready=true;clearTimeout(lt);const n=store.get();if(n){const k2=keyOf(n);if(S.members[k2]||isAdminName(n)){S.me={name:n,key:k2};ensureAdminDoc()}}}render()};
+  const mark=k=>{first.add(k);if(first.size===4&&!S.ready){S.ready=true;autoMatch();clearTimeout(lt);const n=store.get();if(n){const k2=keyOf(n);if(S.members[k2]||isAdminName(n)){S.me={name:n,key:k2};ensureAdminDoc()}}}render()};
   const err=()=>{$('#lmsg').textContent='데이터를 불러오지 못했어요. 새로고침해 주세요.'};
   S.admins=['이상도','은칠성','함승민','김석희','이종진'].map(norm);mark('a');
   db.collection('members').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)o[d.id]=v});S.members=o;mark('m')},err);
