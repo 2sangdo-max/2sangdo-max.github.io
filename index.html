@@ -778,7 +778,7 @@ window.addEventListener('pointercancel',e=>endDrag(e,true));
   const first=new Set();
   const mark=k=>{first.add(k);if(first.size===4&&!S.ready){S.ready=true;autoMatch();clearTimeout(lt);const n=store.get();if(n){const k2=keyOf(n);if(isAdminName(n)?admOk(n):S.members[k2]){S.me={name:n,key:k2};ensureAdminDoc()}}}render()};
   const err=()=>{$('#lmsg').textContent='데이터를 불러오지 못했어요. 새로고침해 주세요.'};
-  S.admins=['이상도','은칠성','함승민','김석희','이종진'].map(norm);mark('a');
+  S.admins=['이상도','은칠성','함승민','김석희','이종진','전진솔','이한성'].map(norm);mark('a');
   db.collection('members').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)o[d.id]=v});S.members=o;mark('m')},err);
   db.collection('matches').onSnapshot(s=>{S.matches=s.docs.map(d=>d.data()).filter(x=>x&&x.date).sort((a,b)=>a.date<b.date?-1:1);pickDate();mark('x')},err);
   db.collection('entries').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.date&&v.key)o[d.id]=v});S.entries=o;mark('e')},err);
