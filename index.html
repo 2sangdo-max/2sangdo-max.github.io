@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261208092542";
+<script>const BUILD="20261208093209";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -147,6 +147,10 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 @media(max-width:760px){.grid2,.board{grid-template-columns:minmax(0,1fr)}.pitch{max-width:440px;margin:0 auto}}
 @media(max-width:600px){.bibs{grid-template-columns:1fr 1fr}.nogo{grid-column:1/-1;min-height:52px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 [hidden]{display:none!important}
+#layer .slot{cursor:grab;touch-action:none;user-select:none}
+#layer .slot.hide{opacity:0}
+#layer .slot.carry{transform:translate(-50%,-50%) scale(1.25);border-style:solid;border-color:#fff;background:rgba(255,255,255,.2);z-index:5}
+
 .slot{transition:transform .15s ease,background .15s ease,border-color .15s ease}
 .slot.hot{transform:translate(-50%,-50%) scale(1.35);background:rgba(255,255,255,.28);border:2px solid #fff;color:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.15)}
 #layer .tok{transition:left .22s cubic-bezier(.2,.8,.2,1),top .22s cubic-bezier(.2,.8,.2,1)}
@@ -449,7 +453,7 @@ body.adm .top{background:rgba(31,42,36,.94)}
             </div>
             <button class="btn" data-act="mybadge" style="width:100%;margin-top:8px">🎽 내 동그라미 표시 정하기</button>
             <div class="lrow2" style="margin-top:8px"><button class="btn" id="bundo" data-act="undo" disabled>↶ 이전으로</button><button class="btn" id="breset" data-act="reset" disabled>⟲ 처음 배치로</button></div>
-            <p class="mut sm">누구나 선수를 끌어서 배치할 수 있어요. 경기장 밖으로 빼면 벤치로 돌아가요. 바꾼 내용은 바로 저장되고 모두에게 보여요. 선수를 끌면 가장 가까운 자리에 자석처럼 붙고, 그 자리 포지션으로 바뀌어요. 이미 사람이 있으면 서로 자리를 바꿔요. 동그라미를 톡 누르면 표시(번호·이모지)를 바꿀 수 있어요 (본인 것, 관리자는 모두). 잘못 옮겼으면 <b>이전으로</b>, 다른 분이 저장해 둔 배치로 돌리려면 <b>처음 배치로</b>를 눌러 주세요.</p>
+            <p class="mut sm">누구나 선수를 끌어서 배치할 수 있어요. 경기장 밖으로 빼면 벤치로 돌아가요. 바꾼 내용은 바로 저장되고 모두에게 보여요. 선수를 끌면 점선 자리도 같이 움직이고, 놓은 위치에 따라 포지션(ST·CM·CB 등)이 자동으로 바뀌어요. 다른 점선 자리 가까이 놓으면 그 자리에 붙고, 사람이 있으면 서로 바꿔요. 빈 점선 자리도 끌어서 옮길 수 있어요. 동그라미를 톡 누르면 표시(번호·이모지)를 바꿀 수 있어요 (본인 것, 관리자는 모두). 잘못 옮겼으면 <b>이전으로</b>, 다른 분이 저장해 둔 배치로 돌리려면 <b>처음 배치로</b>를 눌러 주세요.</p>
             <div id="tscore" class="tscore"></div>
             <h3 style="margin:14px 0 0;font-size:16px">벤치</h3>
             <div class="bench" id="bench"></div>
@@ -712,13 +716,26 @@ function admChecksR(M){
   }
 }
 
+const defSlots=f=>FORM[f].map(([p,x,y])=>({p,x,y}));
+const lab=s=>s.p||posAt(s.x,s.y);
+/* 위치로 포지션 판정 (y: 0=상대 골문, 100=우리 골문) */
+function posAt(x,y){
+  if(y>=86&&x>28&&x<72)return'GK';
+  if(y>=66)return x<28?'LB':x>72?'RB':'CB';
+  if(y>=55)return x<24?'LB':x>76?'RB':'DM';
+  if(y>=38)return x<24?'LW':x>76?'RW':'CM';
+  if(y>=28)return x<24?'LW':x>76?'RW':'AM';
+  return x<22?'LW':x>78?'RW':'ST';
+}
+const curSlots=()=>S.board.slots.map(s=>[lab(s),s.x,s.y]);
 function boardSub(M){
   const key=M?M.date+'_'+S.bTeam:null;if(key===S.bKey)return;
   if(S.bUnsub){S.bUnsub();S.bUnsub=null}
   S.bKey=key;S.board=null;S.bHist=[];S.bBase=null;if(!key)return;
   S.bUnsub=db.doc('boards/'+key).onSnapshot(s=>{const d=s.exists?s.data():null;
-    S.board={formation:(d&&FORM[d.formation])?d.formation:'4-4-2',spots:d&&d.spots?JSON.parse(JSON.stringify(d.spots)):{},by:d&&d.by,at:d&&d.at};
-    if(!S.bBase||(d&&d.by&&S.me&&d.by!==S.me.name))S.bBase={formation:S.board.formation,spots:JSON.parse(JSON.stringify(S.board.spots)),by:S.board.by};
+    const fm=(d&&FORM[d.formation])?d.formation:'4-4-2';
+    S.board={formation:fm,spots:d&&d.spots?JSON.parse(JSON.stringify(d.spots)):{},slots:d&&Array.isArray(d.slots)&&d.slots.length?JSON.parse(JSON.stringify(d.slots)):defSlots(fm),by:d&&d.by,at:d&&d.at};
+    if(!S.bBase||(d&&d.by&&S.me&&d.by!==S.me.name))S.bBase={formation:S.board.formation,spots:JSON.parse(JSON.stringify(S.board.spots)),slots:JSON.parse(JSON.stringify(S.board.slots)),by:S.board.by};
     if(!drag)renderBoard()},()=>toast('전략판을 불러오지 못했어요.'));
 }
 const players=()=>{const M=curMatch();return M?entriesFor(M.date).filter(e=>e.team===S.bTeam):[]};
@@ -770,20 +787,20 @@ function renderBoard(){
   $('#fsel').innerHTML=Object.keys(FORM).map(k=>`<option${k===f?' selected':''}>${k}</option>`).join('');
   if(!B){$('#layer').innerHTML='';$('#bench').innerHTML='<span class="mut">불러오는 중…</span>';return}
   const ps=players();const sp=B.spots||{};
-  $('#layer').innerHTML=FORM[f].map(([p,x,y],i)=>`<div class="slot" data-i="${i}" style="left:${x}%;top:${y}%">${p}</div>`).join('')+ps.filter(e=>sp[e.key]).map(e=>tok(e,sp[e.key])).join('');
+  $('#layer').innerHTML=curSlots().map(([p,x,y],i)=>`<div class="slot" data-i="${i}" style="left:${x}%;top:${y}%">${p}</div>`).join('')+ps.filter(e=>sp[e.key]).map(e=>tok(e,sp[e.key])).join('');
   const bench=ps.filter(e=>!sp[e.key]);
   $('#bench').innerHTML=bench.length?bench.map(e=>tok(e)).join(''):`<span class="mut sm">${ps.length?'모두 경기장에 있어요.':'이 팀을 고른 사람이 아직 없어요.'}</span>`;
   $('#bby').textContent=B.by?`마지막 수정: ${B.by}`:'';
   rScore(M);rGroups(M);updHist();
 }
 let bq=Promise.resolve();
-function pushHist(){if(!S.board)return;S.bHist=S.bHist||[];S.bHist.push(JSON.stringify({formation:S.board.formation,spots:S.board.spots}));if(S.bHist.length>30)S.bHist.shift();updHist()}
+function pushHist(){if(!S.board)return;S.bHist=S.bHist||[];S.bHist.push(JSON.stringify({formation:S.board.formation,spots:S.board.spots,slots:S.board.slots}));if(S.bHist.length>30)S.bHist.shift();updHist()}
 function updHist(){const u=$('#bundo');if(u)u.disabled=!(S.bHist&&S.bHist.length);const r=$('#breset');if(r)r.disabled=!S.bBase}
-function saveBoard(){if(!S.bKey||!S.board)return;const key=S.bKey,data={formation:S.board.formation,spots:S.board.spots,by:S.me.name,at:Date.now()};
+function saveBoard(){if(!S.bKey||!S.board)return;const key=S.bKey,data={formation:S.board.formation,spots:S.board.spots,slots:S.board.slots,by:S.me.name,at:Date.now()};
   bq=bq.then(()=>w(()=>db.doc('boards/'+key).set(data)))}
 function autoPlace(){
   pushHist();
-  const F=FORM[S.board.formation];const ps=players();const used=new Set();const taken=new Array(F.length).fill(null);
+  const F=curSlots();const ps=players();const used=new Set();const taken=new Array(F.length).fill(null);
   const pass=test=>F.forEach((s,i)=>{if(taken[i])return;const p=ps.find(e=>!used.has(e.key)&&test(e,s[0]));if(p){used.add(p.key);taken[i]=p}});
   pass((e,c)=>e.pos===c);pass((e,c)=>GRP[e.pos]&&GRP[e.pos]===GRP[c]);pass((e,c)=>c!=='GK'&&e.pos!=='GK');pass(()=>true);
   const sp={};taken.forEach((p,i)=>{if(p){sp[p.key]={x:F[i][1],y:F[i][2]};setPos(p.key,F[i][0])}});
@@ -880,8 +897,8 @@ document.addEventListener('click',async e=>{
   if(a==='pg'){S.pg=b.dataset.g;return rGroups(curMatch())}
   if(a==='bteam'){S.bTeam=b.dataset.t;return rBoard(M)}
   if(a==='auto'&&S.board)return autoPlace();
-  if(a==='undo'&&S.board&&S.bHist&&S.bHist.length){const s=JSON.parse(S.bHist.pop());S.board.formation=s.formation;S.board.spots=s.spots;renderBoard();updHist();return saveBoard()}
-  if(a==='reset'&&S.board&&S.bBase){pushHist();S.board.formation=S.bBase.formation;S.board.spots=JSON.parse(JSON.stringify(S.bBase.spots));renderBoard();toast(S.bBase.by?S.bBase.by+' 님이 저장한 배치로 돌아갔어요.':'처음 배치로 돌아갔어요.');return saveBoard()}
+  if(a==='undo'&&S.board&&S.bHist&&S.bHist.length){const s=JSON.parse(S.bHist.pop());S.board.formation=s.formation;S.board.spots=s.spots;S.board.slots=s.slots||defSlots(s.formation);renderBoard();updHist();return saveBoard()}
+  if(a==='reset'&&S.board&&S.bBase){pushHist();S.board.formation=S.bBase.formation;S.board.spots=JSON.parse(JSON.stringify(S.bBase.spots));S.board.slots=JSON.parse(JSON.stringify(S.bBase.slots||defSlots(S.bBase.formation)));renderBoard();toast(S.bBase.by?S.bBase.by+' 님이 저장한 배치로 돌아갔어요.':'처음 배치로 돌아갔어요.');return saveBoard()}
   if(a==='clear'&&S.board){pushHist();S.board.spots={};renderBoard();return saveBoard()}
 });
 document.addEventListener('change',e=>{
@@ -893,7 +910,7 @@ document.addEventListener('change',e=>{
     if(M&&S.entries[id]&&S.entries[id].team!=='X'){S.entries[id].pos=pv;rAddList(M);return w(()=>db.doc('entries/'+id).update({pos:pv,at:Date.now()}),'포지션을 바꿨어요.')}
     rAddList(M);return w(()=>db.doc('members/'+k).update({pref:pv}),'기본 포지션을 정했어요.')}
   if(t.id==='rsel'){S.rsel=t.value;return rAdminRate()}
-  if(t.id==='fsel'&&S.board){pushHist();S.board.formation=t.value;snapAll();renderBoard();return saveBoard()}
+  if(t.id==='fsel'&&S.board){pushHist();S.board.formation=t.value;S.board.slots=defSlots(t.value);snapAll();renderBoard();return saveBoard()}
   if(t.dataset.act==='grade'&&admin()){const k=t.dataset.k;if(S.members[k])w(()=>db.doc('members/'+k).update({grade:t.value}),'등급을 바꿨어요.')}
 });
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
@@ -901,31 +918,49 @@ window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 /* ---------- 전략판 끌기 ---------- */
 let drag=null;
 function setPos(k,pos){const M=curMatch();if(!M)return;const id=eid(M.date,k);const en=S.entries[id];if(!en||en.pos===pos)return;en.pos=pos;w(()=>db.doc('entries/'+id).update({pos,at:Date.now()}))}
-function nearSlot(cx,cy){const r=$('#pitch').getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return -1;
-  const x=(cx-r.left)/r.width*100,y=(cy-r.top)/r.height*100;let bi=-1,bd=1e9;FORM[S.board.formation].forEach(([,sx,sy],i)=>{const dd=Math.hypot(sx-x,(sy-y)*.65);if(dd<bd){bd=dd;bi=i}});return bi}
-function slotOf(spot){if(!spot)return -1;return FORM[S.board.formation].findIndex(([,x,y])=>x===spot.x&&y===spot.y)}
 function snapAll(){/* 포메이션이 바뀌면 경기장 위 선수를 새 자리로 옮기고 포지션도 맞춤 */
-  const F=FORM[S.board.formation];const on=Object.entries(S.board.spots);const used=new Set();const sp={};
+  const F=curSlots();const on=Object.entries(S.board.spots);const used=new Set();const sp={};
   const M=curMatch();const posOf=k=>{const en=M&&S.entries[eid(M.date,k)];return en&&en.pos};
   const place=(k,v,same)=>{let bi=-1,bd=1e9;F.forEach(([p,sx,sy],i)=>{if(used.has(i)||(same&&p!==posOf(k)))return;const dd=Math.hypot(sx-v.x,(sy-v.y)*.65);if(dd<bd){bd=dd;bi=i}});if(bi>=0){used.add(bi);sp[k]={x:F[bi][1],y:F[bi][2]};setPos(k,F[bi][0])}};
   on.forEach(([k,v])=>place(k,v,true));on.filter(([k])=>!sp[k]).sort((a,b)=>b[1].y-a[1].y).forEach(([k,v])=>place(k,v,false));
   S.board.spots=sp}
+const cl=v=>Math.round(v*10)/10;
+function ptAt(cx,cy){const r=$('#pitch').getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return null;
+  return{x:cl(Math.min(96,Math.max(4,(cx-r.left)/r.width*100))),y:cl(Math.min(97,Math.max(3,(cy-r.top)/r.height*100)))}}
+function nearIdx(P,skip,rad){let bi=-1,bd=rad??1e9;S.board.slots.forEach((s,i)=>{if(i===skip)return;const dd=Math.hypot(s.x-P.x,(s.y-P.y)*.65);if(dd<bd){bd=dd;bi=i}});return bi}
+function slotOf(spot){if(!spot)return -1;return S.board.slots.findIndex(s=>s.x===spot.x&&s.y===spot.y)}
+const occ=(sp,i,skip)=>{const s=S.board.slots[i];return Object.keys(sp).find(k=>k!==skip&&sp[k].x===s.x&&sp[k].y===s.y)};
 let hot=-1;
 const setHot=i=>{if(i===hot)return;document.querySelectorAll('#layer .slot.hot').forEach(x=>x.classList.remove('hot'));hot=i;if(i>=0){const el=document.querySelector(`#layer .slot[data-i="${i}"]`);if(el)el.classList.add('hot')}};
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tok');if(!t||!S.board||t.classList.contains('ghost'))return;e.preventDefault();
-  try{t.setPointerCapture&&t.setPointerCapture(e.pointerId)}catch(_){}
-  const g=t.cloneNode(true);g.classList.add('ghost');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';document.body.appendChild(g);t.classList.add('lift');document.body.classList.add('dragging');drag={k:t.dataset.k,g,t,sx:e.clientX,sy:e.clientY}});
-window.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';setHot(nearSlot(e.clientX,e.clientY))},{passive:false});
+document.addEventListener('pointerdown',e=>{if(!S.board)return;
+  const t=e.target.closest('.tok');const sl=!t&&e.target.closest('#layer .slot');if(!t&&!sl)return;if(t&&t.classList.contains('ghost'))return;e.preventDefault();
+  if(sl){drag={type:'slot',i:+sl.dataset.i,el:sl,sx:e.clientX,sy:e.clientY};sl.classList.add('carry');document.body.classList.add('dragging');return}
+  const g=t.cloneNode(true);g.classList.add('ghost');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';document.body.appendChild(g);t.classList.add('lift');document.body.classList.add('dragging');
+  const own=slotOf(S.board.spots[t.dataset.k]);if(own>=0){const el=document.querySelector(`#layer .slot[data-i="${own}"]`);if(el)el.classList.add('hide')}
+  drag={type:'tok',k:t.dataset.k,g,t,own,sx:e.clientX,sy:e.clientY}});
+window.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const P=ptAt(e.clientX,e.clientY);
+  if(drag.type==='slot'){if(P){drag.el.style.left=P.x+'%';drag.el.style.top=P.y+'%';drag.el.textContent=posAt(P.x,P.y)}return}
+  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
+  const j=P?nearIdx(P,drag.own,6):-1;setHot(j);
+  const b=drag.g.querySelector('b');if(b&&!b.classList.contains('bdg'))b.textContent=P?(j>=0?lab(S.board.slots[j]):posAt(P.x,P.y)):'↩'},{passive:false});
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
-const endDrag=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;d.g.remove();d.t.classList.remove('lift');document.body.classList.remove('dragging');setHot(-1);if(cancel||!S.board)return renderBoard();
+const endDrag=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;document.body.classList.remove('dragging');setHot(-1);
+  if(d.type==='slot'){d.el.classList.remove('carry');const P=ptAt(e.clientX,e.clientY);if(cancel||!P||Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<4)return renderBoard();
+    pushHist();S.board.slots=S.board.slots.map((s,i)=>i===d.i?P:s);renderBoard();return saveBoard()}
+  d.g.remove();d.t.classList.remove('lift');if(cancel||!S.board)return renderBoard();
   if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<10){renderBoard();if(d.k===S.me.key||admin())openBadge(d.k);return}
-  const sp={...S.board.spots};const F=FORM[S.board.formation];const i=nearSlot(e.clientX,e.clientY);
+  const sp={...S.board.spots};const slots=S.board.slots.map(s=>({...s}));const P=ptAt(e.clientX,e.clientY);const i=d.own;
   pushHist();
-  if(i<0){delete sp[d.k]}
-  else{const[pos,x,y]=F[i];const prev=sp[d.k];const other=Object.keys(sp).find(k=>k!==d.k&&sp[k].x===x&&sp[k].y===y);
-    if(other){if(prev){sp[other]=prev;const pi=slotOf(prev);if(pi>=0)setPos(other,F[pi][0])}else delete sp[other]}
-    sp[d.k]={x,y};setPos(d.k,pos)}
-  S.board.spots=sp;renderBoard();saveBoard()};
+  if(!P){delete sp[d.k]}
+  else{const j=nearIdx(P,i,6);
+    if(j>=0){/* 다른 자리에 연결: 있던 사람과 교환 */const other=occ(sp,j,d.k);const prev=sp[d.k];
+      if(other){if(prev&&i>=0){sp[other]={x:slots[i].x,y:slots[i].y};setPos(other,lab(slots[i]))}else delete sp[other]}
+      sp[d.k]={x:slots[j].x,y:slots[j].y};setPos(d.k,lab(slots[j]))}
+    else{/* 자유 이동: 자리(점선)도 같이 이동 */let m=i;
+      if(m<0){m=-1;let bd=1e9;slots.forEach((s,q)=>{if(occ(sp,q,d.k))return;const dd=Math.hypot(s.x-P.x,(s.y-P.y)*.65);if(dd<bd){bd=dd;m=q}});
+        if(m<0){m=nearIdx(P,-1);const o=occ(sp,m,d.k);if(o)delete sp[o]}}
+      slots[m]={x:P.x,y:P.y};sp[d.k]={x:P.x,y:P.y};setPos(d.k,posAt(P.x,P.y))}}
+  S.board.spots=sp;S.board.slots=slots;renderBoard();saveBoard()};
 window.addEventListener('pointerup',e=>endDrag(e,false));
 window.addEventListener('pointercancel',e=>endDrag(e,true));
 
