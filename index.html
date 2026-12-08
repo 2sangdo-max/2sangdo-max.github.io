@@ -142,6 +142,12 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 @media(max-width:760px){.grid2,.board{grid-template-columns:minmax(0,1fr)}.pitch{max-width:440px;margin:0 auto}}
 @media(max-width:600px){.bibs{grid-template-columns:1fr 1fr}.nogo{grid-column:1/-1;min-height:52px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 [hidden]{display:none!important}
+.slot{transition:transform .15s ease,background .15s ease,border-color .15s ease}
+.slot.hot{transform:translate(-50%,-50%) scale(1.35);background:rgba(255,255,255,.28);border:2px solid #fff;color:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.15)}
+#layer .tok{transition:left .22s cubic-bezier(.2,.8,.2,1),top .22s cubic-bezier(.2,.8,.2,1)}
+body.dragging{overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+
+
 .sheet{position:fixed;inset:0;z-index:80;background:rgba(16,24,20,.38);display:flex;align-items:flex-end;justify-content:center;animation:vin .2s ease}
 .sheetbox{background:#fff;width:min(480px,100%);border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.15)}
 .sheetbox h3{margin:0 0 4px;font-size:18px;font-weight:800}
@@ -436,7 +442,7 @@ body.adm .top{background:rgba(31,42,36,.94)}
             </div>
             <button class="btn" data-act="mybadge" style="width:100%;margin-top:8px">🎽 내 동그라미 표시 정하기</button>
             <div class="lrow2" style="margin-top:8px"><button class="btn" id="bundo" data-act="undo" disabled>↶ 이전으로</button><button class="btn" id="breset" data-act="reset" disabled>⟲ 처음 배치로</button></div>
-            <p class="mut sm">누구나 선수를 끌어서 배치할 수 있어요. 경기장 밖으로 빼면 벤치로 돌아가요. 바꾼 내용은 바로 저장되고 모두에게 보여요. 동그라미를 톡 누르면 표시(번호·이모지)를 바꿀 수 있어요 (본인 것, 관리자는 모두). 잘못 옮겼으면 <b>이전으로</b>, 다른 분이 저장해 둔 배치로 돌리려면 <b>처음 배치로</b>를 눌러 주세요.</p>
+            <p class="mut sm">누구나 선수를 끌어서 배치할 수 있어요. 경기장 밖으로 빼면 벤치로 돌아가요. 바꾼 내용은 바로 저장되고 모두에게 보여요. 선수를 끌면 가장 가까운 자리에 자석처럼 붙고, 그 자리 포지션으로 바뀌어요. 이미 사람이 있으면 서로 자리를 바꿔요. 동그라미를 톡 누르면 표시(번호·이모지)를 바꿀 수 있어요 (본인 것, 관리자는 모두). 잘못 옮겼으면 <b>이전으로</b>, 다른 분이 저장해 둔 배치로 돌리려면 <b>처음 배치로</b>를 눌러 주세요.</p>
             <div id="tscore" class="tscore"></div>
             <h3 style="margin:14px 0 0;font-size:16px">벤치</h3>
             <div class="bench" id="bench"></div>
@@ -757,7 +763,7 @@ function renderBoard(){
   $('#fsel').innerHTML=Object.keys(FORM).map(k=>`<option${k===f?' selected':''}>${k}</option>`).join('');
   if(!B){$('#layer').innerHTML='';$('#bench').innerHTML='<span class="mut">불러오는 중…</span>';return}
   const ps=players();const sp=B.spots||{};
-  $('#layer').innerHTML=FORM[f].map(([p,x,y])=>`<div class="slot" style="left:${x}%;top:${y}%">${p}</div>`).join('')+ps.filter(e=>sp[e.key]).map(e=>tok(e,sp[e.key])).join('');
+  $('#layer').innerHTML=FORM[f].map(([p,x,y],i)=>`<div class="slot" data-i="${i}" style="left:${x}%;top:${y}%">${p}</div>`).join('')+ps.filter(e=>sp[e.key]).map(e=>tok(e,sp[e.key])).join('');
   const bench=ps.filter(e=>!sp[e.key]);
   $('#bench').innerHTML=bench.length?bench.map(e=>tok(e)).join(''):`<span class="mut sm">${ps.length?'모두 경기장에 있어요.':'이 팀을 고른 사람이 아직 없어요.'}</span>`;
   $('#bby').textContent=B.by?`마지막 수정: ${B.by}`:'';
@@ -773,7 +779,7 @@ function autoPlace(){
   const F=FORM[S.board.formation];const ps=players();const used=new Set();const taken=new Array(F.length).fill(null);
   const pass=test=>F.forEach((s,i)=>{if(taken[i])return;const p=ps.find(e=>!used.has(e.key)&&test(e,s[0]));if(p){used.add(p.key);taken[i]=p}});
   pass((e,c)=>e.pos===c);pass((e,c)=>GRP[e.pos]&&GRP[e.pos]===GRP[c]);pass((e,c)=>c!=='GK'&&e.pos!=='GK');pass(()=>true);
-  const sp={};taken.forEach((p,i)=>{if(p)sp[p.key]={x:F[i][1],y:F[i][2]}});
+  const sp={};taken.forEach((p,i)=>{if(p){sp[p.key]={x:F[i][1],y:F[i][2]};setPos(p.key,F[i][0])}});
   S.board.spots=sp;renderBoard();saveBoard();
 }
 
@@ -870,26 +876,39 @@ document.addEventListener('change',e=>{
     if(M&&S.entries[id]&&S.entries[id].team!=='X'){S.entries[id].pos=pv;rAddList(M);return w(()=>db.doc('entries/'+id).update({pos:pv,at:Date.now()}),'포지션을 바꿨어요.')}
     rAddList(M);return w(()=>db.doc('members/'+k).update({pref:pv}),'기본 포지션을 정했어요.')}
   if(t.id==='rsel'){S.rsel=t.value;return rAdminRate()}
-  if(t.id==='fsel'&&S.board){pushHist();S.board.formation=t.value;renderBoard();return saveBoard()}
+  if(t.id==='fsel'&&S.board){pushHist();S.board.formation=t.value;snapAll();renderBoard();return saveBoard()}
   if(t.dataset.act==='grade'&&admin()){const k=t.dataset.k;if(S.members[k])w(()=>db.doc('members/'+k).update({grade:t.value}),'등급을 바꿨어요.')}
 });
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- 전략판 끌기 ---------- */
 let drag=null;
+function setPos(k,pos){const M=curMatch();if(!M)return;const id=eid(M.date,k);const en=S.entries[id];if(!en||en.pos===pos)return;en.pos=pos;w(()=>db.doc('entries/'+id).update({pos,at:Date.now()}))}
+function nearSlot(cx,cy){const r=$('#pitch').getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return -1;
+  const x=(cx-r.left)/r.width*100,y=(cy-r.top)/r.height*100;let bi=-1,bd=1e9;FORM[S.board.formation].forEach(([,sx,sy],i)=>{const dd=Math.hypot(sx-x,(sy-y)*.65);if(dd<bd){bd=dd;bi=i}});return bi}
+function slotOf(spot){if(!spot)return -1;return FORM[S.board.formation].findIndex(([,x,y])=>x===spot.x&&y===spot.y)}
+function snapAll(){/* 포메이션이 바뀌면 경기장 위 선수를 새 자리로 옮기고 포지션도 맞춤 */
+  const F=FORM[S.board.formation];const on=Object.entries(S.board.spots);const used=new Set();const sp={};
+  const M=curMatch();const posOf=k=>{const en=M&&S.entries[eid(M.date,k)];return en&&en.pos};
+  const place=(k,v,same)=>{let bi=-1,bd=1e9;F.forEach(([p,sx,sy],i)=>{if(used.has(i)||(same&&p!==posOf(k)))return;const dd=Math.hypot(sx-v.x,(sy-v.y)*.65);if(dd<bd){bd=dd;bi=i}});if(bi>=0){used.add(bi);sp[k]={x:F[bi][1],y:F[bi][2]};setPos(k,F[bi][0])}};
+  on.forEach(([k,v])=>place(k,v,true));on.filter(([k])=>!sp[k]).sort((a,b)=>b[1].y-a[1].y).forEach(([k,v])=>place(k,v,false));
+  S.board.spots=sp}
+let hot=-1;
+const setHot=i=>{if(i===hot)return;document.querySelectorAll('#layer .slot.hot').forEach(x=>x.classList.remove('hot'));hot=i;if(i>=0){const el=document.querySelector(`#layer .slot[data-i="${i}"]`);if(el)el.classList.add('hot')}};
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tok');if(!t||!S.board||t.classList.contains('ghost'))return;e.preventDefault();
-  const g=t.cloneNode(true);g.classList.add('ghost');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';document.body.appendChild(g);t.classList.add('lift');drag={k:t.dataset.k,g,t,sx:e.clientX,sy:e.clientY}});
-window.addEventListener('pointermove',e=>{if(!drag)return;drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'});
-const endDrag=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;d.g.remove();d.t.classList.remove('lift');if(cancel||!S.board)return renderBoard();
+  try{t.setPointerCapture&&t.setPointerCapture(e.pointerId)}catch(_){}
+  const g=t.cloneNode(true);g.classList.add('ghost');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';document.body.appendChild(g);t.classList.add('lift');document.body.classList.add('dragging');drag={k:t.dataset.k,g,t,sx:e.clientX,sy:e.clientY}});
+window.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';setHot(nearSlot(e.clientX,e.clientY))},{passive:false});
+document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+const endDrag=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;d.g.remove();d.t.classList.remove('lift');document.body.classList.remove('dragging');setHot(-1);if(cancel||!S.board)return renderBoard();
   if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6){renderBoard();if(d.k===S.me.key||admin())openBadge(d.k);return}
-  const r=$('#pitch').getBoundingClientRect();const sp={...S.board.spots};
-  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
-    let x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
-    let best=null,bd=7;for(const[,sx,sy]of FORM[S.board.formation]){const dd=Math.hypot(sx-x,(sy-y)*1.5);const busy=Object.entries(sp).some(([k,v])=>k!==d.k&&v.x===sx&&v.y===sy);if(dd<bd&&!busy){bd=dd;best=[sx,sy]}}
-    if(best)[x,y]=best;
-    sp[d.k]={x:Math.round(Math.min(96,Math.max(4,x))*10)/10,y:Math.round(Math.min(97,Math.max(3,y))*10)/10};
-  }else delete sp[d.k];
-  pushHist();S.board.spots=sp;renderBoard();saveBoard()};
+  const sp={...S.board.spots};const F=FORM[S.board.formation];const i=nearSlot(e.clientX,e.clientY);
+  pushHist();
+  if(i<0){delete sp[d.k]}
+  else{const[pos,x,y]=F[i];const prev=sp[d.k];const other=Object.keys(sp).find(k=>k!==d.k&&sp[k].x===x&&sp[k].y===y);
+    if(other){if(prev){sp[other]=prev;const pi=slotOf(prev);if(pi>=0)setPos(other,F[pi][0])}else delete sp[other]}
+    sp[d.k]={x,y};setPos(d.k,pos)}
+  S.board.spots=sp;renderBoard();saveBoard()};
 window.addEventListener('pointerup',e=>endDrag(e,false));
 window.addEventListener('pointercancel',e=>endDrag(e,true));
 
