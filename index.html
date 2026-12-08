@@ -507,7 +507,7 @@ const gradeOf=k=>{const m=S.members[k];if(m&&isAdminName(m.name))return'관리�
 const badge=g=>`<span class="badge g-${esc(g)}">${esc(g)}</span>`;
 const present=e=>!!e&&(e.team==='A'||e.team==='B')&&!e.noShow;
 const curMatch=()=>S.matches.find(x=>x.date===S.sel)||null;
-const entriesFor=d=>Object.values(S.entries).filter(e=>e.date===d);
+const entriesFor=d=>Object.values(S.entries).filter(e=>e.date===d&&S.members[e.key]);
 const tName=(M,t)=>t==='A'?'S1 TEAM':t==='B'?'S2 TEAM':'불참';
 const route=()=>{const h=location.hash.slice(1);return['home','rate','match','attend','board','members','admin'].includes(h)?h:'home'};
 
@@ -636,7 +636,7 @@ async function saveBadge(v){const k=bsKey;if(!k)return;const m=S.members[k];v=g2
   await w(()=>db.doc('members/'+k).update({badge:v||null}),v?'동그라미 표시를 바꿨어요.':'동그라미 표시를 지웠어요.')}
 /* ---------- 렌더 ---------- */
 function render(){
-  if(!S.ready)return;setTimeout(fillWx,0);
+  if(!S.ready)return;if(admin())setTimeout(cleanOrphans,1500);setTimeout(fillWx,0);
   if(S.me&&!S.members[S.me.key]&&!admin()){S.me=null;store.set(null)}
   if(!S.me){$('#login').hidden=false;$('#app').hidden=true;$('#lmsg').textContent='처음이면 이름을 넣고 등록하면 돼요.';return}
   $('#login').hidden=true;$('#app').hidden=false;
@@ -814,6 +814,9 @@ function rAddList(M){
     <div class="ar3">${inT?`<span class="pchip ${e.team}">${tName(M,e.team)}</span><span class="sp"></span><button class="btn sm" data-act="swapteam" data-id="${esc(eid(M.date,k))}">팀 변경</button><button class="btn sm" data-act="unentry" data-id="${esc(eid(M.date,k))}" aria-label="빼기">×</button>`
       :`<span class="sp"></span><button class="btn sm A" data-act="quickadd" data-k="${esc(k)}" data-t="A">+S1</button><button class="btn sm B" data-act="quickadd" data-k="${esc(k)}" data-t="B">+S2</button>`}</div></div>`}).join(''):`<span class="mut sm">${f==='out'?'모두 이번 경기에 들어가 있어요.':'아직 없어요.'}</span>`;
 }
+let orphanDone=false;
+async function cleanOrphans(){if(orphanDone||!admin())return;orphanDone=true;const t=today();
+  for(const[id,en]of Object.entries(S.entries))if(en.date>=t&&!S.members[en.key])await w(()=>db.doc('entries/'+id).delete())}
 function rAdmin(M){$('#admwho').textContent=S.me.name+' 님';admMatchR(M);admChecksR(M);memList('#amlist',true);rAdminRate()}
 function rMembers(){memList('#mlist',false)}
 function memList(sel,ad){
@@ -858,7 +861,9 @@ document.addEventListener('click',async e=>{
     return w(()=>db.doc('entries/'+eid(M.date,k)).set({date:M.date,key:k,name:m.name,team:t,pos:t==='X'?'':(cur.pos||''),noShow:false,at:Date.now()}),m.name+' 님을 넣었어요.')}
   if(a==='unentry')return w(()=>db.doc('entries/'+b.dataset.id).delete());
   if(a==='noshow'){const e2=S.entries[b.dataset.id];if(e2)return w(()=>db.doc('entries/'+b.dataset.id).update({noShow:!e2.noShow}))}
-  if(a==='delmem'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제?';return}return w(()=>db.doc('members/'+b.dataset.k).delete(),'삭제했어요.')}
+  if(a==='delmem'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제?';return}const k=b.dataset.k;const t=today();
+    const ok=await w(()=>db.doc('members/'+k).delete(),'삭제했어요. 앞으로의 경기 명단에서도 뺐어요.');
+    if(ok)for(const[id,en]of Object.entries(S.entries))if(en.key===k&&en.date>=t)await w(()=>db.doc('entries/'+id).delete());return}
   if(a==='addf'){S.addF=b.dataset.f;return rAddList(curMatch())}
   if(a==='pg'){S.pg=b.dataset.g;return rGroups(curMatch())}
   if(a==='bteam'){S.bTeam=b.dataset.t;return rBoard(M)}
