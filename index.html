@@ -2,6 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<script>const BUILD="20261208080305";
+(function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
+  chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>S LEAGUE</title>
 <meta name="description" content="S LEAGUE 조기축구 · 경기 일정, 참석 신청, 팀 편성">
@@ -906,7 +911,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tok');if(
 window.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';setHot(nearSlot(e.clientX,e.clientY))},{passive:false});
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
 const endDrag=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;d.g.remove();d.t.classList.remove('lift');document.body.classList.remove('dragging');setHot(-1);if(cancel||!S.board)return renderBoard();
-  if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6){renderBoard();if(d.k===S.me.key||admin())openBadge(d.k);return}
+  if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<10){renderBoard();if(d.k===S.me.key||admin())openBadge(d.k);return}
   const sp={...S.board.spots};const F=FORM[S.board.formation];const i=nearSlot(e.clientX,e.clientY);
   pushHist();
   if(i<0){delete sp[d.k]}
