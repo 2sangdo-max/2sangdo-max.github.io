@@ -151,7 +151,9 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 .pchip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;margin:0 6px 6px 0;font-size:14px;background:var(--soft);border:1px solid var(--line)}
 .pchip.A{background:rgba(248,184,160,.35)}.pchip.B{background:rgba(169,203,242,.4)}.pchip .swap{border:0;background:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:2px;min-height:26px}
 .pchip b{font-size:11px;color:var(--mut)}.pchip i{font-style:normal;font-weight:800;color:var(--grass);font-size:12px}
-.addrow{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.addrow .sp{flex:1}
+.addrow{display:flex;align-items:center;gap:6px;padding:9px 0;border-top:1px solid var(--line)}.addrow .an{flex:1;min-width:0}.addrow .gr{color:var(--grass)}.tag{font-size:11px;background:#fff3c4;border-radius:6px;padding:1px 6px;font-weight:700}
+#addFilter{display:flex}#addFilter button{flex:1;white-space:nowrap;padding:0 8px}
+.admcard{border:1.5px solid #1f2a24;background:linear-gradient(180deg,#fafcf7,#fff)}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}.btn.sm.A{background:var(--a);border-color:var(--a)}.btn.sm.B{background:var(--b);border-color:var(--b)}
 
 .admbanner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1f2a24;color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;font-weight:800;font-size:18px}.admbanner #admwho{font-size:13px;font-weight:600;opacity:.8}
@@ -267,6 +269,14 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
         <div class="bibs" id="bibs"></div>
         <div id="posbox"></div>
       </div>
+      <div class="card admcard" id="addbox" hidden>
+        <h2>인원 추가 · 팀 밸런스 <span class="badge g-관리자">관리자만</span></h2>
+        <div id="addScore"></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><input id="addName" maxlength="20" placeholder="새 인원 이름 (기록이 계속 남아요)" style="flex:1;min-width:0;min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px"><button class="btn pri" data-act="addperson">등록</button></div>
+        <p class="mut sm" style="margin:6px 0 0">경기에는 자동으로 들어가지 않아요. 매 경기마다 이름 옆 <b>+S1 / +S2</b>를 눌러 주세요.</p>
+        <div class="seg" id="addFilter" style="margin-top:10px"></div>
+        <div id="addList" style="margin-top:8px"></div>
+      </div>
       <div class="grid2" id="rosters"></div>
       <div class="card" id="others"></div>
     </section>
@@ -288,11 +298,6 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
       </div>
       <div class="card"><h2>참가 명단 정리</h2><div id="admRoster"></div></div>
       <div class="card"><h2>출석 체크</h2><p class="mut sm" style="margin-top:0">팀을 고른 사람은 출석으로 잡혀요. 오지 않은 사람만 불참으로 바꿔 주세요. 위에서 경기를 고르면 그 경기 명단이 나와요.</p><div id="checks"></div></div>
-      <div class="card"><h2>인원 추가</h2>
-        <p class="mut sm" style="margin-top:-6px">이름으로 등록하면 기록이 계속 남아요. 경기에는 매번 아래 버튼으로 넣어 주세요.</p>
-        <div style="display:flex;gap:8px"><input id="addName" maxlength="20" placeholder="이름" style="flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px"><button class="btn pri" data-act="addperson">등록</button></div>
-        <div id="addList" style="margin-top:12px"></div>
-      </div>
       <div class="card"><h2>회원 관리</h2><div id="amlist"></div></div>
       <div class="card"><h2>회원 능력치</h2>
         <p class="mut sm" style="margin-top:-6px">회원이 스스로 매긴 등급표예요. 본인과 관리자만 볼 수 있어요.</p>
@@ -528,7 +533,7 @@ function render(){
   const M=curMatch();
   $('#minfo').innerHTML=M?`<div class="mk">경기 일정</div><div class="mv">${esc(fmt(M.date))}</div><div>${esc(M.time||'')}</div><div class="ms">${esc(M.place||'')}</div>${M.closed?'<div class="ms" style="color:var(--bad)">팀 선택 마감</div>':''}`:'';$('#mwx').dataset.wx=M?M.date:'';$('#mwx').parentNode.hidden=!M;if(M&&!$('#mwx').innerHTML)$('#mwx').innerHTML='<div class="mk">날씨</div><div class="ms">불러오는 중…</div>';
   if(r==='admin'&&!admin()){location.hash='#home';return}
-  if(r==='home')rHome();else if(r==='rate')rRate();else if(r==='admin')rAdmin(M);else if(r==='match')rMatch(M);else if(r==='attend')rAttend(M);else if(r==='board')rBoard(M);else rMembers();
+  if(r==='home')rHome();else if(r==='rate')rRate();else if(r==='admin')rAdmin(M);else if(r==='match'){rMatch(M);rAddList(M)}else if(r==='attend')rAttend(M);else if(r==='board')rBoard(M);else rMembers();
 }
 
 function rMatch(M){
@@ -668,12 +673,23 @@ function rAdminRate(){
   $('#asum').innerHTML=!m?'':done?`<span>종합 <b>A${6-Math.round(avg)}</b></span><span class="mut">평균 A${(6-avg).toFixed(1)} · ${done}/6 항목</span>`:'<span class="mut">아직 평가하지 않았어요.</span>';
   $('#acrit').innerHTML=done?`<ul class="rcrit">${RS.map(s=>`<li><b>${s.n}</b> ${v[s.k]?'A'+(6-v[s.k])+' · '+esc(s.c[v[s.k]-1]):'<span class="mut">-</span>'}</li>`).join('')}</ul>`:'';
 }
+const lastPos=k=>{const es=Object.values(S.entries).filter(e=>e.key===k&&e.pos).sort((a,b)=>a.date<b.date?1:-1);return es.length?es[0].pos:''};
 function rAddList(M){
-  const xs=Object.entries(S.members).filter(([k,m])=>m.added).sort((a,b)=>(b[1].addedAt||0)-(a[1].addedAt||0));
-  $('#addList').innerHTML=xs.length?`<div class="mut sm" style="margin-bottom:6px">추가 인원 ${M?'· '+esc(fmt(M.date))+' 경기에 넣기':''}</div>`+xs.map(([k,m])=>{const e=M&&S.entries[eid(M.date,k)];const st=e?(e.team==='X'?'불참':tName(M,e.team)):'';
-    return `<div class="addrow"><b>${esc(m.name)}</b>${pGrade(k)?` <span class="mut sm">${pGrade(k)}</span>`:''}<span class="sp"></span>${!M?'':e&&e.team!=='X'?`<span class="pchip ${e.team}">${st} 참가 중</span>`:`<button class="btn sm A" data-act="quickadd" data-k="${esc(k)}" data-t="A">+ S1</button><button class="btn sm B" data-act="quickadd" data-k="${esc(k)}" data-t="B">+ S2</button>`}</div>`}).join(''):'<span class="mut sm">아직 추가한 인원이 없어요.</span>';
+  const box=$('#addbox');box.hidden=!admin()||!M;if(box.hidden)return;
+  const L=entriesFor(M.date);const a=L.filter(e=>e.team==='A'),b=L.filter(e=>e.team==='B');const sa=teamScore(a),sb=teamScore(b);
+  $('#addScore').innerHTML=`<div class="tsrow"><div class="ts A"><div class="tn">${tName(M,'A')} <span class="mut sm">${a.length}명</span></div><div class="tv">${sa??'–'}<small>/100</small></div></div><div class="ts B"><div class="tn">${tName(M,'B')} <span class="mut sm">${b.length}명</span></div><div class="tv">${sb??'–'}<small>/100</small></div></div></div>`;
+  const f=S.addF||'out';
+  $('#addFilter').innerHTML=[['out','미참가'],['added','추가 인원'],['all','전체']].map(([k,l])=>`<button class="${f===k?'on A':''}" data-act="addf" data-f="${k}">${l}</button>`).join('');
+  let xs=Object.entries(S.members);
+  if(f==='added')xs=xs.filter(([,m])=>m.added);
+  if(f==='out')xs=xs.filter(([k])=>{const e=S.entries[eid(M.date,k)];return !e||e.team==='X'});
+  xs.sort((x,y)=>(y[1].added?(y[1].addedAt||1):0)-(x[1].added?(x[1].addedAt||1):0)||x[1].name.localeCompare(y[1].name,'ko'));
+  $('#addList').innerHTML=xs.length?xs.map(([k,m])=>{const e=S.entries[eid(M.date,k)];const g=pGrade(k),sc=pScore(k);const pos=(e&&e.pos)||lastPos(k);const inT=e&&(e.team==='A'||e.team==='B');
+    return `<div class="addrow"><div class="an"><b>${esc(m.name)}</b>${m.added?' <span class="tag">추가</span>':''}<div class="mut sm">${g?`종합 <b class="gr">${g}</b> · ${sc}점`:'평가 전'} · ${pos?esc(pos):'포지션 미정'}${e&&e.team==='X'?' · 불참 신청':''}</div></div>
+    ${inT?`<span class="pchip ${e.team}">${tName(M,e.team)}</span><button class="btn sm" data-act="swapteam" data-id="${esc(eid(M.date,k))}">팀 변경</button><button class="btn sm" data-act="unentry" data-id="${esc(eid(M.date,k))}" aria-label="빼기">×</button>`
+      :`<button class="btn sm A" data-act="quickadd" data-k="${esc(k)}" data-t="A">+S1</button><button class="btn sm B" data-act="quickadd" data-k="${esc(k)}" data-t="B">+S2</button>`}</div>`}).join(''):`<span class="mut sm">${f==='out'?'모두 이번 경기에 들어가 있어요.':'아직 없어요.'}</span>`;
 }
-function rAdmin(M){$('#admwho').textContent=S.me.name+' 님';rAddList(M);admMatchR(M);admChecksR(M);memList('#amlist',true);rAdminRate()}
+function rAdmin(M){$('#admwho').textContent=S.me.name+' 님';admMatchR(M);admChecksR(M);memList('#amlist',true);rAdminRate()}
 function rMembers(){memList('#mlist',false)}
 function memList(sel,ad){
   const rows=Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'));
@@ -698,7 +714,7 @@ document.addEventListener('click',async e=>{
     if(S.members[k]){if(!S.members[k].added)await w(()=>db.doc('members/'+k).update({added:true,addedAt:Date.now()}));$('#addName').value='';return toast(n+' 님은 이미 있어요. 목록에 올려 뒀어요.')}
     const ok=await w(()=>db.doc('members/'+k).set({name:n,grade:'준회원',joined:today(),added:true,addedAt:Date.now()}),n+' 님을 등록했어요.');if(ok)$('#addName').value='';return}
   if(a==='quickadd'&&M){const k=b.dataset.k,t=b.dataset.t,m=S.members[k];if(!m)return;const cur=S.entries[eid(M.date,k)]||{};
-    return w(()=>db.doc('entries/'+eid(M.date,k)).set({date:M.date,key:k,name:m.name,team:t,pos:cur.pos||'',noShow:false,at:Date.now()}),m.name+' 님을 '+tName(M,t)+'에 넣었어요.')}
+    return w(()=>db.doc('entries/'+eid(M.date,k)).set({date:M.date,key:k,name:m.name,team:t,pos:cur.pos||lastPos(k)||'',noShow:false,at:Date.now()}),m.name+' 님을 '+tName(M,t)+'에 넣었어요.')}
   if(a==='mkmatch'){const d=$('#fDate').value;if(!d)return toast('날짜를 골라 주세요.');if(S.matches.some(x=>x.date===d))return toast('그 날짜 경기가 이미 있어요.');
     const ok=await w(()=>db.doc('matches/'+d).set({date:d,time:span($('#fTime').value||''),place:norm($('#fPlace').value),teamA:'S1 TEAM',teamB:'S2 TEAM',closed:false}),'경기를 만들었어요.');
     if(ok){S.sel=d;render()}return}
@@ -711,6 +727,7 @@ document.addEventListener('click',async e=>{
   if(a==='unentry')return w(()=>db.doc('entries/'+b.dataset.id).delete());
   if(a==='noshow'){const e2=S.entries[b.dataset.id];if(e2)return w(()=>db.doc('entries/'+b.dataset.id).update({noShow:!e2.noShow}))}
   if(a==='delmem'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제?';return}return w(()=>db.doc('members/'+b.dataset.k).delete(),'삭제했어요.')}
+  if(a==='addf'){S.addF=b.dataset.f;return rAddList(curMatch())}
   if(a==='pg'){S.pg=b.dataset.g;return rGroups(curMatch())}
   if(a==='bteam'){S.bTeam=b.dataset.t;return rBoard(M)}
   if(a==='auto'&&S.board)return autoPlace();
