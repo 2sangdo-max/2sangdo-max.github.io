@@ -151,6 +151,9 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 .rgr button.on{background:#dcebc4;border-color:#5f9e35;color:#2f5a12}
 .rdesc{margin-top:10px!important;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px}
 .ritem details{margin-top:8px;color:var(--mut)}.ritem summary{cursor:pointer}
+.rnote{margin:10px 0 0!important;font-size:12.5px;color:var(--mut)}
+#aradar svg{width:100%;max-width:320px;display:block;margin:10px auto 0}
+#acrit .rcrit b{width:3.6em}
 .rcrit{margin:6px 0 0;padding-left:0;list-style:none}.rcrit li{padding:3px 0}.rcrit b{display:inline-block;width:2.4em;color:var(--ink)}
 
 .wx{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap}.wx:empty{display:none}.mboxes{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;width:100%}
@@ -262,6 +265,7 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
         <p class="mut sm" style="margin:-6px 0 6px">6가지 항목을 스스로 평가해 보세요. <b>A1 → A5</b>로 갈수록 잘하는 거예요.</p>
         <div id="radar"></div>
         <div id="rsum" class="rsum"></div>
+        <p class="rnote">*관리자에게는 설정하신 등급표가 보이니 참고해 주세요.</p>
       </div>
       <div id="rlist"></div>
     </section>
@@ -307,6 +311,11 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
     <section id="v-members" hidden>
       <div class="card"><h2>회원 명단</h2><div id="mlist"></div>
       <p class="mut sm">새로 들어온 사람은 준회원으로 등록돼요. 관리자가 회원 또는 준회원으로 바꿀 수 있어요. 관리자 지정은 운영자가 따로 해요.</p></div>
+      <div class="card admin-only"><h2>회원 능력치 <span class="badge g-관리자">관리자</span></h2>
+        <p class="mut sm" style="margin-top:-6px">회원이 스스로 매긴 등급표예요. 본인과 관리자만 볼 수 있어요.</p>
+        <select id="rsel" class="btn" aria-label="회원 선택" style="width:100%"></select>
+        <div id="aradar"></div><div id="asum" class="rsum"></div><div id="acrit"></div>
+      </div>
     </section>
   </main>
 </div>
@@ -434,6 +443,7 @@ function rRate(){
     <div class="rtop"><div class="rpic" aria-hidden="true">${s.svg}</div><div><h3>${s.n}</h3><p class="mut sm">${s.d}</p></div></div>
     <div class="rgr">${[1,2,3,4,5].map(i=>`<button class="${g===i?'on':''}" data-act="rate" data-k="${s.k}" data-g="${i}" aria-pressed="${g===i}">A${i}</button>`).join('')}</div>
     <p class="rdesc">${g?`<b>A${g}</b> · ${s.c[g-1]}`:'<span class="mut">등급을 고르면 기준이 나와요.</span>'}</p>
+    <p class="rnote">*관리자에게는 설정하신 등급표가 보이니 참고해 주세요.</p>
     <details class="sm"><summary>등급 기준 모두 보기</summary><ol class="rcrit">${s.c.map((c,i)=>`<li><b>A${i+1}</b> ${c}</li>`).join('')}</ol></details>
   </div>`}).join('');
 }
@@ -561,7 +571,19 @@ function autoPlace(){
   S.board.spots=sp;renderBoard();saveBoard();
 }
 
+function rAdminRate(){
+  if(!admin())return;const sel=$('#rsel');
+  const rows=Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'));
+  if(!S.rsel||!S.members[S.rsel])S.rsel=(rows.find(([k,m])=>m.rate&&Object.keys(m.rate).length)||rows[0]||[null])[0];
+  sel.innerHTML=rows.map(([k,m])=>{const n=m.rate?RS.filter(s=>m.rate[s.k]).length:0;return `<option value="${esc(k)}"${k===S.rsel?' selected':''}>${esc(m.name)} ${n?'· '+n+'/6 평가':'· 미평가'}</option>`}).join('');
+  const m=S.members[S.rsel];const v=(m&&m.rate)||{};const done=RS.filter(s=>v[s.k]).length;
+  $('#aradar').innerHTML=m?radarSvg(v):'';
+  const avg=done?RS.reduce((a,s)=>a+(v[s.k]||0),0)/done:0;
+  $('#asum').innerHTML=!m?'':done?`<span>종합 <b>A${Math.round(avg)}</b></span><span class="mut">평균 ${avg.toFixed(1)} · ${done}/6 항목</span>`:'<span class="mut">아직 평가하지 않았어요.</span>';
+  $('#acrit').innerHTML=done?`<ul class="rcrit">${RS.map(s=>`<li><b>${s.n}</b> ${v[s.k]?'A'+v[s.k]+' · '+esc(s.c[v[s.k]-1]):'<span class="mut">-</span>'}</li>`).join('')}</ul>`:'';
+}
 function rMembers(){
+  rAdminRate();
   const rows=Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'));
   const ad=admin();
   $('#mlist').innerHTML=rows.length?`<table class="stack"><thead><tr><th>이름</th><th>등급</th><th>출석률</th><th>등록일</th>${ad?'<th>관리</th>':''}</tr></thead><tbody>${rows.map(([k,m])=>{const g=gradeOf(k);const s=stats(k);
@@ -598,6 +620,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='msel'){S.sel=t.value;return render()}
+  if(t.id==='rsel'){S.rsel=t.value;return rAdminRate()}
   if(t.id==='fsel'&&S.board){S.board.formation=t.value;renderBoard();return saveBoard()}
   if(t.dataset.act==='grade'&&admin()){const k=t.dataset.k;if(S.members[k])w(()=>db.doc('members/'+k).update({grade:t.value}),'등급을 바꿨어요.')}
 });
