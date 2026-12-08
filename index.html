@@ -314,14 +314,15 @@ $('#lform').addEventListener('submit',e=>{e.preventDefault();
   if(!S.ready)return toast('아직 연결 중이에요. 잠시만요.');
   login(n);
 });
+function goNext(){if(location.hash!=='#match')location.hash='#match';render();scrollTo(0,0)}
 function login(n){
   const k=keyOf(n);
-  if(S.members[k]||isAdminName(n)){S.me={name:n,key:k};store.set(n);$('#lnew').hidden=true;ensureAdminDoc();render();return}
+  if(S.members[k]||isAdminName(n)){S.me={name:n,key:k};store.set(n);$('#lnew').hidden=true;ensureAdminDoc();goNext();return}
   pendingName=n;$('#lnewname').textContent=n;$('#lnew').hidden=false;
 }
 $('#lreg').addEventListener('click',async()=>{const n=pendingName;if(!n)return;const k=keyOf(n);
   const ok=await w(()=>db.doc('members/'+k).set({name:n,grade:'준회원',joined:today()}));
-  if(ok){S.me={name:n,key:k};store.set(n);$('#lnew').hidden=true;render()}});
+  if(ok){S.me={name:n,key:k};store.set(n);$('#lnew').hidden=true;goNext()}});
 $('#lcancel').addEventListener('click',()=>{pendingName=null;$('#lnew').hidden=true;$('#lname').focus()});
 let adminDocTried=false;
 function ensureAdminDoc(){if(adminDocTried||!S.me||S.members[S.me.key]||!admin())return;adminDocTried=true;
