@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261208093209";
+<script>const BUILD="20261208093615";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -280,6 +280,12 @@ input:focus,select:focus{outline:none;border-color:#7fb85a!important;box-shadow:
 .pitch{border-radius:20px;box-shadow:0 16px 40px rgba(20,60,35,.22)}
 .bench{border-radius:16px;background:#f4f7f1}
 .tok b{box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 -3px 0 rgba(0,0,0,.08)}
+/* 유니폼 모양 선수 표시 */
+.tok b,.tok.A b,.tok.B b{width:52px;height:50px;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 50'%3E%3Cpath d='M18 3 L9 6.5 L2 15 L8.5 22 L12.5 19 L12.5 46 Q26 48.5 39.5 46 L39.5 19 L43.5 22 L50 15 L43 6.5 L34 3 Q26 10.5 18 3 Z' fill='%23f8b8a0' stroke='white' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M18 3 Q26 10.5 34 3' fill='none' stroke='rgba%2822%2C32%2C27%2C.28%29' stroke-width='2.4'/%3E%3Cpath d='M12.5 19 L12.5 24 M39.5 19 L39.5 24' stroke='rgba%28255%2C255%2C255%2C.75%29' stroke-width='1.6'/%3E%3Cpath d='M4.6 17.8 L10.6 24.2 M47.4 17.8 L41.4 24.2' stroke='rgba%28255%2C255%2C255%2C.8%29' stroke-width='2'/%3E%3Cpath d='M14 44 Q26 46.2 38 44' fill='none' stroke='rgba%280%2C0%2C0%2C.08%29' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));padding-top:8px;box-sizing:border-box;font-size:15px;font-weight:800;line-height:1;color:#3a1d12;font-variant-numeric:tabular-nums}
+.tok.B b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 50'%3E%3Cpath d='M18 3 L9 6.5 L2 15 L8.5 22 L12.5 19 L12.5 46 Q26 48.5 39.5 46 L39.5 19 L43.5 22 L50 15 L43 6.5 L34 3 Q26 10.5 18 3 Z' fill='%23a9cbf2' stroke='white' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M18 3 Q26 10.5 34 3' fill='none' stroke='rgba%2822%2C32%2C27%2C.28%29' stroke-width='2.4'/%3E%3Cpath d='M12.5 19 L12.5 24 M39.5 19 L39.5 24' stroke='rgba%28255%2C255%2C255%2C.75%29' stroke-width='1.6'/%3E%3Cpath d='M4.6 17.8 L10.6 24.2 M47.4 17.8 L41.4 24.2' stroke='rgba%28255%2C255%2C255%2C.8%29' stroke-width='2'/%3E%3Cpath d='M14 44 Q26 46.2 38 44' fill='none' stroke='rgba%280%2C0%2C0%2C.08%29' stroke-width='3'/%3E%3C/svg%3E");color:#10263f}
+.tok b.bdg{font-size:16px}
+.bprev span{border:0!important;box-shadow:none!important;border-radius:0!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 50'%3E%3Cpath d='M18 3 L9 6.5 L2 15 L8.5 22 L12.5 19 L12.5 46 Q26 48.5 39.5 46 L39.5 19 L43.5 22 L50 15 L43 6.5 L34 3 Q26 10.5 18 3 Z' fill='%23f8b8a0' stroke='white' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M18 3 Q26 10.5 34 3' fill='none' stroke='rgba%2822%2C32%2C27%2C.28%29' stroke-width='2.4'/%3E%3Cpath d='M12.5 19 L12.5 24 M39.5 19 L39.5 24' stroke='rgba%28255%2C255%2C255%2C.75%29' stroke-width='1.6'/%3E%3Cpath d='M4.6 17.8 L10.6 24.2 M47.4 17.8 L41.4 24.2' stroke='rgba%28255%2C255%2C255%2C.8%29' stroke-width='2'/%3E%3Cpath d='M14 44 Q26 46.2 38 44' fill='none' stroke='rgba%280%2C0%2C0%2C.08%29' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat!important;width:72px!important;height:70px!important;padding-top:10px;box-sizing:border-box;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+
 .rgr button{border-radius:13px;border:1px solid rgba(22,32,27,.1);transition:all .18s ease}
 .rgr button.on{background:linear-gradient(180deg,#e6f3d2,#d3eab6);border-color:#7fb85a;box-shadow:0 4px 12px rgba(95,158,53,.22)}
 .rdesc{border-radius:12px}
@@ -787,7 +793,8 @@ function renderBoard(){
   $('#fsel').innerHTML=Object.keys(FORM).map(k=>`<option${k===f?' selected':''}>${k}</option>`).join('');
   if(!B){$('#layer').innerHTML='';$('#bench').innerHTML='<span class="mut">불러오는 중…</span>';return}
   const ps=players();const sp=B.spots||{};
-  $('#layer').innerHTML=curSlots().map(([p,x,y],i)=>`<div class="slot" data-i="${i}" style="left:${x}%;top:${y}%">${p}</div>`).join('')+ps.filter(e=>sp[e.key]).map(e=>tok(e,sp[e.key])).join('');
+  const onS=new Set(ps.filter(e=>sp[e.key]).map(e=>sp[e.key].x+','+sp[e.key].y));
+  $('#layer').innerHTML=curSlots().map(([p,x,y],i)=>`<div class="slot${onS.has(x+','+y)?' hide':''}" data-i="${i}" style="left:${x}%;top:${y}%">${p}</div>`).join('')+ps.filter(e=>sp[e.key]).map(e=>tok(e,sp[e.key])).join('');
   const bench=ps.filter(e=>!sp[e.key]);
   $('#bench').innerHTML=bench.length?bench.map(e=>tok(e)).join(''):`<span class="mut sm">${ps.length?'모두 경기장에 있어요.':'이 팀을 고른 사람이 아직 없어요.'}</span>`;
   $('#bby').textContent=B.by?`마지막 수정: ${B.by}`:'';
