@@ -20,30 +20,29 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>const FIREBASE_CONFIG={apiKey:"AIzaSyD1R7-8zn0KOjDCNh1EdHfviUzq7ELMLLc",authDomain:"fir-league-6cf85.firebaseapp.com",projectId:"fir-league-6cf85",storageBucket:"fir-league-6cf85.firebasestorage.app",messagingSenderId:"1068647198922",appId:"1:1068647198922:web:3a2f4e9510fac951264433"};</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Outfit:wght@800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
 /* VOICE: 깔끔한 리그 홈페이지, 짧고 밝게
    IDEA: 새싹 로고를 단 동네 리그의 경기 안내판
    PICTURE: 흰 바탕 위 큰 로고와 S LEAGUE, 다음 경기 카드, 세로 전략판
-   COLOUR and TYPE: 흰색, 로고의 노랑·연두·하늘, 조끼 주황과 파랑; Outfit 800 + Black Han Sans + Noto Sans KR
+   COLOUR and TYPE: 흰색, 로고의 노랑·연두·하늘, 팀 S1 파스텔 코랄, S2 파스텔 하늘; Pretendard
    LAYOUT: 흰 헤더, 밑줄 탭, 홈은 로고 히어로 + 다음 경기 + 숫자 타일 */
-:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#16201b;--mut:#66736c;--card:#fff;--line:#e6eae4;--soft:#f4f7f0;--grass:#4f8f06;--a:#f26b1d;--b:#2459d6;--ok:#4f9a0e;--bad:#d23c3c}
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#16201b;--mut:#66736c;--card:#fff;--line:#e6eae4;--soft:#f6f9f2;--grass:#5f9e35;--a:#f8b8a0;--b:#a9cbf2;--ok:#7dbb4f;--bad:#e07a7a}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
 .brand svg{width:32px;height:35px;flex:none}
-.wm{font-family:"Outfit",sans-serif;font-weight:800;font-size:26px;letter-spacing:.05em;line-height:1;white-space:nowrap}
+.wm{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:26px;letter-spacing:.05em;line-height:1;white-space:nowrap}
 .wm em{font-style:normal;color:var(--grass)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;padding:16px 0 32px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .hero .lg{display:flex;align-items:center;gap:20px}
 .hero .lg svg{width:clamp(80px,14vw,120px);height:auto;flex:none}
-.hero h2{font-family:"Outfit",sans-serif;font-weight:800;font-size:clamp(40px,7vw,68px);letter-spacing:.03em;margin:0;line-height:1}
+.hero h2{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:clamp(40px,7vw,68px);letter-spacing:.03em;margin:0;line-height:1}
 .hero p{margin:14px 0 0;font-size:17px}
 .next{border:1.5px solid var(--line);border-radius:20px;padding:22px;background:linear-gradient(160deg,#fff 55%,#f5fae3)}
-.next .d{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,4vw,36px);line-height:1.1;margin:4px 0 6px}
+.next .d{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:clamp(28px,4vw,36px);line-height:1.1;margin:4px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .tile{border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.tile .n{font-family:"Outfit",sans-serif;font-weight:800;font-size:38px;line-height:1.1}
+.tile .n{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:800;font-size:38px;line-height:1.1}
 .tile .l{font-size:14px;color:var(--mut)}
 .tile:nth-child(1) .n{color:var(--grass)}
 .go{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -51,8 +50,8 @@
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wm{font-size:22px}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:400;line-height:1.1;margin:0}
 h2{font-size:24px;margin-bottom:12px}
 button,select,input{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
@@ -78,10 +77,10 @@ main{max-width:1180px;margin:0 auto;padding:20px max(5vw,16px) 60px}
 .btn.pri{background:var(--grass);border-color:var(--grass);color:#fff}
 .btn.warn{color:var(--bad);border-color:currentColor}
 .bibs{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
-.bib{position:relative;min-height:92px;border-radius:16px;border:3px solid transparent;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:24px;overflow:hidden}
-.bib::after{content:"";position:absolute;inset:auto 0 0;height:12px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 8px,transparent 8px 16px)}
+.bib{position:relative;min-height:92px;border-radius:16px;border:3px solid transparent;color:var(--ink);font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:24px;overflow:hidden}
+.bib::after{content:"";position:absolute;inset:auto 0 0;height:12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 8px,transparent 8px 16px)}
 .bib.A{background:var(--a)}.bib.B{background:var(--b)}
-.bib small{display:block;font:500 13px "Noto Sans KR",sans-serif;opacity:.9}
+.bib small{display:block;font:500 13px "Pretendard Variable",Pretendard,sans-serif;opacity:.9}
 .bib.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--card) inset}
 .bib.dim{opacity:.45}
 .nogo{min-height:92px;border-radius:16px;border:1.5px dashed var(--mut);background:transparent;padding:0 18px;font-weight:700}
@@ -92,7 +91,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(5vw,16px) 60px}
 .chip.sel{background:var(--grass);border-color:var(--grass);color:#fff}
 .chip:disabled{opacity:.4;cursor:default}
 .team{border-top:8px solid var(--a)}.team.B{border-top-color:var(--b)}
-.team h3{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px;margin:0 0 4px;display:flex;justify-content:space-between}
+.team h3{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:400;font-size:22px;margin:0 0 4px;display:flex;justify-content:space-between}
 .roster{list-style:none;margin:10px 0 0;padding:0}
 .roster li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .roster .pc{flex:none;width:40px;text-align:center;font-weight:700;font-size:13px;background:var(--soft);border-radius:8px;padding:2px 0}
@@ -100,7 +99,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(5vw,16px) 60px}
 .x{border:0;background:none;color:var(--mut);font-size:20px;width:36px;height:36px}
 .empty{padding:28px;text-align:center;color:var(--mut);background:var(--soft);border-radius:14px}
 .rate{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-.big{font-family:"Black Han Sans",sans-serif;font-size:clamp(56px,10vw,88px);line-height:1;color:var(--grass)}
+.big{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:clamp(56px,10vw,88px);line-height:1;color:var(--grass)}
 .bar{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;min-width:80px}
 .bar i{display:block;height:100%;background:var(--grass);border-radius:99px}
 .hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -120,7 +119,7 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 #layer{position:absolute;inset:0}
 .slot{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.55);border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.8);font-size:11px;font-weight:700}
 .tok{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;touch-action:none;user-select:none;cursor:grab;width:74px}
-.tok b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.tok b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:13px;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .tok.A b{background:var(--a)}.tok.B b{background:var(--b)}
 .tok span{font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:0 6px;border-radius:6px;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bench{display:flex;flex-wrap:wrap;gap:6px;min-height:84px;padding:10px;background:var(--soft);border-radius:14px;margin-top:10px}
@@ -131,7 +130,7 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 .tok.ghost span{background:#000;color:#fff}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{min-height:44px;padding:0 16px;border:0;background:var(--card);font-weight:700}
-.seg button.on.A{background:var(--a);color:#fff}.seg button.on.B{background:var(--b);color:#fff}
+.seg button.on.A{background:var(--a);color:var(--ink)}.seg button.on.B{background:var(--b);color:var(--ink)}
 .login{min-height:100vh;display:grid;place-items:center;padding:24px;background:#fff}
 .lbox{width:min(400px,100%);text-align:center}.lbox svg{width:110px;height:auto;display:block;margin:0 auto 18px}.lbox .wm{font-size:clamp(44px,10vw,56px);display:block}
 
@@ -143,6 +142,8 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 @media(max-width:760px){.grid2,.board{grid-template-columns:minmax(0,1fr)}.pitch{max-width:440px;margin:0 auto}}
 @media(max-width:600px){.bibs{grid-template-columns:1fr 1fr}.nogo{grid-column:1/-1;min-height:52px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 [hidden]{display:none!important}
+h1,h2,.disp,.bib,.team h3,.big,.next .d,.hero h2,.tile .n{font-weight:800!important;letter-spacing:-.02em}
+body{-webkit-font-smoothing:antialiased}
 .ic{display:none}
 @media(max-width:760px){
 .top{position:sticky;top:0;z-index:40;padding:10px 16px;box-shadow:0 1px 0 var(--line)}
@@ -217,8 +218,6 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
           <label>날짜<input type="date" id="fDate"></label>
           <label>시간<input type="time" id="fTime" value="20:00"></label>
           <label>장소<input id="fPlace" maxlength="40" value="일패근린공원축구장"></label>
-          <label>1팀 이름<input id="fA" maxlength="12" value="주황"></label>
-          <label>2팀 이름<input id="fB" maxlength="12" value="파랑"></label>
           <button class="btn pri" data-act="mkmatch">경기 만들기</button>
         </div>
       </div>
@@ -305,7 +304,7 @@ const badge=g=>`<span class="badge g-${esc(g)}">${esc(g)}</span>`;
 const present=e=>!!e&&(e.team==='A'||e.team==='B')&&!e.noShow;
 const curMatch=()=>S.matches.find(x=>x.date===S.sel)||null;
 const entriesFor=d=>Object.values(S.entries).filter(e=>e.date===d);
-const tName=(M,t)=>esc(t==='A'?(M.teamA||'주황'):(M.teamB||'파랑'));
+const tName=(M,t)=>t==='A'?'S1 TEAM':t==='B'?'S2 TEAM':'불참';
 const route=()=>{const h=location.hash.slice(1);return['home','match','attend','board','members'].includes(h)?h:'home'};
 
 const PLACE='일패근린공원축구장';
@@ -316,7 +315,7 @@ function autoMatch(){if(autoTried||!db)return;autoTried=true;
   const s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   if(S.matches.some(x=>x.date===s))return;
   const ref=db.doc('matches/'+s);
-  ref.get().then(g=>{if(!g.exists)return ref.set({date:s,time:'20:00~22:00',place:PLACE,teamA:'주황',teamB:'파랑',closed:false,auto:true})}).catch(()=>{});
+  ref.get().then(g=>{if(!g.exists)return ref.set({date:s,time:'20:00~22:00',place:PLACE,teamA:'S1 TEAM',teamB:'S2 TEAM',closed:false,auto:true})}).catch(()=>{});
 }
 function pickDate(){
   if(S.sel&&S.matches.some(x=>x.date===S.sel))return;
@@ -378,14 +377,14 @@ function rMatch(M){
   const list=entriesFor(M.date);const mine=S.entries[eid(M.date,S.me.key)];const my=mine&&mine.team;
   const cnt=t=>list.filter(e=>e.team===t).length;
   const lock=M.closed&&!admin();
-  $('#bibs').innerHTML=['A','B'].map(t=>`<button class="bib ${t}${my===t?' sel':my&&my!==t?' dim':''}" data-act="team" data-t="${t}"${lock?' disabled':''}>${tName(M,t)}팀<small>${cnt(t)}명 · ${my===t?'내 팀':'이 팀으로'}</small></button>`).join('')
+  $('#bibs').innerHTML=['A','B'].map(t=>`<button class="bib ${t}${my===t?' sel':my&&my!==t?' dim':''}" data-act="team" data-t="${t}"${lock?' disabled':''}>${tName(M,t)}<small>${cnt(t)}명 · ${my===t?'내 팀':'이 팀으로'}</small></button>`).join('')
     +`<button class="nogo${my==='X'?' sel':''}" data-act="team" data-t="X"${lock?' disabled':''}>이번엔 불참</button>`;
   $('#posbox').innerHTML=(my==='A'||my==='B')?`<h3 style="margin:18px 0 0;font-size:16px">포지션 ${mine.pos?'':'<span class="mut sm">· 골라 주세요</span>'}</h3><div class="chips">${POS.map(([c,l])=>`<button class="chip${mine.pos===c?' sel':''}" data-act="pos" data-p="${c}"${lock?' disabled':''}><b>${c}</b>${l}</button>`).join('')}</div>`
     :`<p class="mut" style="margin:14px 0 0">${my==='X'?'불참으로 표시했어요. 마음이 바뀌면 팀을 고르세요.':'팀을 먼저 고르면 포지션을 고를 수 있어요.'}${lock?' 지금은 팀 선택이 마감됐어요.':''}</p>`;
   $('#rosters').innerHTML=['A','B'].map(t=>{
     const ps=list.filter(e=>e.team===t).sort((a,b)=>(PORD[a.pos]??99)-(PORD[b.pos]??99));
     const g={GK:0,DF:0,MF:0,FW:0};ps.forEach(e=>{if(GRP[e.pos])g[GRP[e.pos]]++});
-    return `<div class="card team ${t}"><h3><span>${tName(M,t)}팀</span><span>${ps.length}명</span></h3>
+    return `<div class="card team ${t}"><h3><span>${tName(M,t)}</span><span>${ps.length}명</span></h3>
     <div class="mut sm">골키퍼 ${g.GK} · 수비 ${g.DF} · 미드 ${g.MF} · 공격 ${g.FW}</div>
     ${ps.length?`<ul class="roster">${ps.map(e=>`<li><span class="pc">${esc(e.pos||'-')}</span><span class="nm">${esc(e.name)}${e.key===S.me.key?' <span class="mut sm">(나)</span>':''}</span>${badge(gradeOf(e.key))}${admin()?`<button class="x" data-act="unentry" data-id="${esc(eid(e.date,e.key))}" aria-label="빼기">×</button>`:''}</li>`).join('')}</ul>`:'<p class="mut">아직 아무도 없어요.</p>'}</div>`}).join('');
   const no=list.filter(e=>e.team==='X').map(e=>e.name);
@@ -412,7 +411,7 @@ function rAttend(M){
   $('#ranks').innerHTML=rows.length?`<table class="stack"><thead><tr><th>이름</th><th>등급</th><th>출석</th><th>출석률</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.m.name)}</b></td><td>${badge(gradeOf(r.k))}</td><td class="num">${r.s.att}/${r.s.tot}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${r.s.rate||0}%"></i></div><b style="width:3.2em;text-align:right">${r.s.rate==null?'–':r.s.rate+'%'}</b></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">아직 회원이 없어요.</div>';
   if(admin()){
     const list=M?entriesFor(M.date).filter(e=>e.team==='A'||e.team==='B').sort((a,b)=>a.team.localeCompare(b.team)||a.name.localeCompare(b.name,'ko')):[];
-    $('#checks').innerHTML=!M?'<div class="empty">경기가 없어요.</div>':list.length?`<table><tbody>${list.map(e=>`<tr><td><b>${esc(e.name)}</b> <span class="mut sm">${tName(M,e.team)}팀</span></td><td class="num"><button class="btn${e.noShow?' warn':''}" data-act="noshow" data-id="${esc(eid(e.date,e.key))}">${e.noShow?'불참 처리됨':'출석'}</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">이 경기에 팀을 고른 사람이 없어요.</div>';
+    $('#checks').innerHTML=!M?'<div class="empty">경기가 없어요.</div>':list.length?`<table><tbody>${list.map(e=>`<tr><td><b>${esc(e.name)}</b> <span class="mut sm">${tName(M,e.team)}</span></td><td class="num"><button class="btn${e.noShow?' warn':''}" data-act="noshow" data-id="${esc(eid(e.date,e.key))}">${e.noShow?'불참 처리됨':'출석'}</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">이 경기에 팀을 고른 사람이 없어요.</div>';
   }
 }
 
@@ -427,7 +426,7 @@ function boardSub(M){
 const players=()=>{const M=curMatch();return M?entriesFor(M.date).filter(e=>e.team===S.bTeam):[]};
 function rBoard(M){
   boardSub(M);
-  $('#bteam').innerHTML=M?['A','B'].map(t=>`<button class="${t}${S.bTeam===t?' on':''}" data-act="bteam" data-t="${t}">${tName(M,t)}팀</button>`).join(''):'';
+  $('#bteam').innerHTML=M?['A','B'].map(t=>`<button class="${t}${S.bTeam===t?' on':''}" data-act="bteam" data-t="${t}">${tName(M,t)}</button>`).join(''):'';
   renderBoard();
 }
 function rHome(){
@@ -435,7 +434,7 @@ function rHome(){
   $('#hello').innerHTML=`<b>${esc(S.me.name)}</b>님, 반가워요. ${badge(gradeOf(S.me.key))}<br><span class="mut">이번 주 팀과 포지션을 고르고, 전략판에서 작전을 짜 보세요.</span>`;
   if(!N){$('#hnext').innerHTML=`<div class="mut sm">다음 경기</div><div class="d">아직 일정이 없어요</div><p class="mut" style="margin:0">${admin()?'이번 경기 탭에서 경기일을 만들어 주세요.':'관리자가 경기일을 만들면 여기에 나와요.'}</p>`}
   else{const L=entriesFor(N.date);const e=S.entries[eid(N.date,S.me.key)];const ca=L.filter(x=>x.team==='A').length,cb=L.filter(x=>x.team==='B').length;
-    const st=!e?'아직 팀을 고르지 않았어요.':e.team==='X'?'불참으로 표시했어요.':`나는 <b>${tName(N,e.team)}팀</b>${e.pos?' · '+esc(e.pos):''}`;
+    const st=!e?'아직 팀을 고르지 않았어요.':e.team==='X'?'불참으로 표시했어요.':`나는 <b>${tName(N,e.team)}</b>${e.pos?' · '+esc(e.pos):''}`;
     $('#hnext').innerHTML=`<div class="mut sm">다음 경기${N.date===t?' · 오늘':''}</div><div class="d">${esc(fmt(N.date))}</div>
     <div class="mut">${esc([N.time,N.place].filter(Boolean).join(' · '))}</div>
     <p style="margin:12px 0 0">${st}</p><p class="sm mut" style="margin:4px 0 0">${tName(N,'A')} ${ca}명 · ${tName(N,'B')} ${cb}명${N.closed?' · 팀 선택 마감':''}</p>
@@ -489,7 +488,7 @@ document.addEventListener('click',async e=>{
   if(a==='pos'&&M){const id=eid(M.date,S.me.key);if(!S.entries[id])return;return w(()=>db.doc('entries/'+id).update({pos:b.dataset.p,at:Date.now()}))}
   if(!admin()&&['mkmatch','close','delmatch','addto','unentry','noshow','delmem'].includes(a))return;
   if(a==='mkmatch'){const d=$('#fDate').value;if(!d)return toast('날짜를 골라 주세요.');if(S.matches.some(x=>x.date===d))return toast('그 날짜 경기가 이미 있어요.');
-    const ok=await w(()=>db.doc('matches/'+d).set({date:d,time:span($('#fTime').value||''),place:norm($('#fPlace').value),teamA:norm($('#fA').value)||'주황',teamB:norm($('#fB').value)||'파랑',closed:false}),'경기를 만들었어요.');
+    const ok=await w(()=>db.doc('matches/'+d).set({date:d,time:span($('#fTime').value||''),place:norm($('#fPlace').value),teamA:'S1 TEAM',teamB:'S2 TEAM',closed:false}),'경기를 만들었어요.');
     if(ok){S.sel=d;render()}return}
   if(a==='close'&&M)return w(()=>db.doc('matches/'+M.date).update({closed:!M.closed}),M.closed?'다시 열었어요.':'마감했어요.');
   if(a==='delmatch'&&M){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제돼요';return}
