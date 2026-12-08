@@ -142,6 +142,17 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 @media(max-width:760px){.grid2,.board{grid-template-columns:minmax(0,1fr)}.pitch{max-width:440px;margin:0 auto}}
 @media(max-width:600px){.bibs{grid-template-columns:1fr 1fr}.nogo{grid-column:1/-1;min-height:52px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 [hidden]{display:none!important}
+#radar svg{width:100%;max-width:340px;display:block;margin:0 auto}
+.rsum{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:4px}.rsum b{font-size:22px;color:var(--grass)}
+.ritem h3{margin:0 0 2px;font-size:18px;font-weight:800}.ritem p{margin:0}
+.rtop{display:flex;gap:12px;align-items:center}.rpic{flex:none;width:112px}.rpic svg{width:100%;display:block}
+.rgr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.rgr button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800}
+.rgr button.on{background:#dcebc4;border-color:#5f9e35;color:#2f5a12}
+.rdesc{margin-top:10px!important;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px}
+.ritem details{margin-top:8px;color:var(--mut)}.ritem summary{cursor:pointer}
+.rcrit{margin:6px 0 0;padding-left:0;list-style:none}.rcrit li{padding:3px 0}.rcrit b{display:inline-block;width:2.4em;color:var(--ink)}
+
 .wx{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap}.wx:empty{display:none}.mboxes{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;width:100%}
 .mbox{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;color:var(--ink);background:rgba(181,210,27,.13);border:1px solid rgba(95,158,53,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mbox.wxbox{background:rgba(92,196,239,.14);border-color:rgba(92,196,239,.3)}
@@ -205,6 +216,7 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
     </div>
     <nav>
       <a href="#home" data-r="home"><span class="ic" aria-hidden="true">🏠</span>홈</a>
+      <a href="#rate" data-r="rate"><span class="ic" aria-hidden="true">⭐</span>내 평가</a>
       <a href="#match" data-r="match"><span class="ic" aria-hidden="true">⚽</span>이번 경기</a>
       <a href="#attend" data-r="attend"><span class="ic" aria-hidden="true">📊</span>출석률</a>
       <a href="#board" data-r="board"><span class="ic" aria-hidden="true">📋</span>전략판</a>
@@ -244,6 +256,15 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
       </div>
     </section>
 
+    <section id="v-rate" hidden>
+      <div class="card rhead">
+        <h2>내 능력치</h2>
+        <p class="mut sm" style="margin:-6px 0 6px">6가지 항목을 스스로 평가해 보세요. <b>A1 → A5</b>로 갈수록 잘하는 거예요.</p>
+        <div id="radar"></div>
+        <div id="rsum" class="rsum"></div>
+      </div>
+      <div id="rlist"></div>
+    </section>
     <section id="v-attend" hidden>
       <div class="card" id="myrate"></div>
       <div class="card"><h2>전체 출석률</h2><div id="ranks"></div></div>
@@ -326,7 +347,7 @@ const present=e=>!!e&&(e.team==='A'||e.team==='B')&&!e.noShow;
 const curMatch=()=>S.matches.find(x=>x.date===S.sel)||null;
 const entriesFor=d=>Object.values(S.entries).filter(e=>e.date===d);
 const tName=(M,t)=>t==='A'?'S1 TEAM':t==='B'?'S2 TEAM':'불참';
-const route=()=>{const h=location.hash.slice(1);return['home','match','attend','board','members'].includes(h)?h:'home'};
+const route=()=>{const h=location.hash.slice(1);return['home','rate','match','attend','board','members'].includes(h)?h:'home'};
 
 const PLACE='일패근린공원축구장';
 const span=t=>{if(!t||t.includes('~'))return t;const[a,b]=t.split(':').map(Number);return t+'~'+String((a+2)%24).padStart(2,'0')+':'+String(b||0).padStart(2,'0')};
@@ -358,7 +379,7 @@ $('#lform').addEventListener('submit',e=>{e.preventDefault();
   if(!S.ready)return toast('아직 연결 중이에요. 잠시만요.');
   login(n);
 });
-function goNext(){if(location.hash!=='#match')location.hash='#match';render();scrollTo(0,0)}
+function goNext(){if(location.hash!=='#rate')location.hash='#rate';render();scrollTo(0,0)}
 function login(n){
   const k=keyOf(n);
   if(S.members[k]||isAdminName(n)){S.me={name:n,key:k};store.set(n);$('#lnew').hidden=true;ensureAdminDoc();goNext();return}
@@ -391,6 +412,37 @@ function fillWx(){
     else el.innerHTML=`<span class="wi w-${wxKind(c)}" aria-hidden="true">${wxIcon(c)}</span> ${wxWord(c)} ${t}° · 강수 ${pp}%`;el.title='경기 시간(20~22시) 예보';}
 }
 setInterval(()=>{WX=null;wxP=null},3*3600*1000);
+/* ---------- 내 평가 (A1~A5, A5가 최고) ---------- */
+const RS=[{"k": "pace", "n": "스피드", "d": "달리기 속도와 순간 가속", "c": ["조깅 속도로 따라가기 힘들어요", "짧은 거리는 괜찮지만 금방 처져요", "보통 사람만큼 달리고 몸싸움 없이 따라가요", "대부분 상대보다 빠르고 역습에 앞장서요", "팀에서 가장 빠르고 공을 몰면서도 속도가 유지돼요"], "svg": "<svg viewBox=\"0 0 140 90\"><rect width=\"140\" height=\"90\" rx=\"12\" fill=\"#eef6e4\"/><g stroke=\"#9ccc65\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M14 34h22M8 46h26M16 58h18\"/></g><g stroke=\"#16201b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><circle cx=\"70\" cy=\"20\" r=\"7\" fill=\"#f9c300\" stroke=\"none\"/><path d=\"M68 28l-6 22M65 36l12 4 6-8M65 36l-12 2-6 8M62 50l12 10 2 14M62 50l-10 8-14 4\"/></g><circle cx=\"100\" cy=\"72\" r=\"6\" fill=\"#fff\" stroke=\"#16201b\" stroke-width=\"2\"/><path d=\"M100 68.5l3 3-1.5 4h-3l-1.5-4z\" fill=\"#16201b\"/></svg>"}, {"k": "shoot", "n": "슈팅", "d": "골문 안으로 차는 정확도와 힘", "c": ["슈팅이 자주 빗나가거나 약해요", "가까운 거리에서만 골문 안으로 보내요", "페널티박스 안에서 절반쯤 유효 슈팅이에요", "박스 밖에서도 노리고 원하는 쪽으로 차요", "양발·중거리 모두 강하고 정확해요"], "svg": "<svg viewBox=\"0 0 140 90\"><rect width=\"140\" height=\"90\" rx=\"12\" fill=\"#fdeee8\"/><path d=\"M112 16h22v58h-22\" fill=\"none\" stroke=\"#9aa39d\" stroke-width=\"3\"/><path d=\"M116 22h14M116 30h14M116 38h14M116 46h14M116 54h14M116 62h14\" stroke=\"#d9dedb\" stroke-width=\"1.5\"/><g stroke=\"#16201b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><circle cx=\"34\" cy=\"20\" r=\"7\" fill=\"#f9c300\" stroke=\"none\"/><path d=\"M34 28l2 22M35 36l-12 6M35 36l12-2M36 50l-8 22M36 50l16 6\"/></g><path d=\"M60 56q24-20 48-26\" stroke=\"#f26b1d\" stroke-width=\"2.5\" stroke-dasharray=\"5 5\" fill=\"none\"/><circle cx=\"102\" cy=\"32\" r=\"6\" fill=\"#fff\" stroke=\"#16201b\" stroke-width=\"2\"/><path d=\"M102 28.5l3 3-1.5 4h-3l-1.5-4z\" fill=\"#16201b\"/></svg>"}, {"k": "pass", "n": "패스", "d": "짧은/긴 패스 정확도와 시야", "c": ["가까운 동료에게도 패스가 자주 끊겨요", "짧은 패스는 되지만 압박 받으면 흔들려요", "짧은 패스는 안정적이고 가끔 전진 패스를 해요", "앞을 보고 침투 패스·긴 패스를 자주 성공해요", "경기 흐름을 바꾸는 킬패스를 꾸준히 넣어요"], "svg": "<svg viewBox=\"0 0 140 90\"><rect width=\"140\" height=\"90\" rx=\"12\" fill=\"#e8f2fd\"/><g stroke=\"#16201b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><circle cx=\"24\" cy=\"22\" r=\"6\" fill=\"#f9c300\" stroke=\"none\"/><path d=\"M24 29v20M24 36l-9 5M24 36l9 3M24 49l-6 18M24 49l12 10\"/><circle cx=\"116\" cy=\"22\" r=\"6\" fill=\"#5cc4ef\" stroke=\"none\"/><path d=\"M116 29v20M116 36l-9 4M116 36l9 5M116 49l-8 18M116 49l6 18\"/></g><path d=\"M44 64q26 10 56 0\" stroke=\"#2459d6\" stroke-width=\"2.5\" stroke-dasharray=\"5 5\" fill=\"none\"/><path d=\"M96 59l6 5-7 4\" stroke=\"#2459d6\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"70\" cy=\"70\" r=\"6\" fill=\"#fff\" stroke=\"#16201b\" stroke-width=\"2\"/><path d=\"M70 66.5l3 3-1.5 4h-3l-1.5-4z\" fill=\"#16201b\"/></svg>"}, {"k": "drib", "n": "드리블", "d": "공을 지키며 몰고 가는 능력", "c": ["공을 받으면 금방 뺏겨요", "혼자 있을 때는 몰고 가지만 상대가 붙으면 어려워요", "한 명 정도는 몸으로 지키며 버텨요", "1대1에서 자주 제치고 좁은 곳도 빠져나가요", "여러 명 사이도 뚫고 공을 거의 안 뺏겨요"], "svg": "<svg viewBox=\"0 0 140 90\"><rect width=\"140\" height=\"90\" rx=\"12\" fill=\"#f3f0fb\"/><g fill=\"#f9a03f\"><path d=\"M74 76l5-14 5 14z\"/><path d=\"M104 76l5-14 5 14z\"/></g><path d=\"M40 78q20-16 34-6t34-6 24 4\" stroke=\"#8b7fd1\" stroke-width=\"2.5\" stroke-dasharray=\"4 5\" fill=\"none\"/><g stroke=\"#16201b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><circle cx=\"30\" cy=\"18\" r=\"7\" fill=\"#f9c300\" stroke=\"none\"/><path d=\"M30 26l-2 22M29 34l-11 6M29 34l11 3M28 48l-8 20M28 48l14 12\"/></g><circle cx=\"50\" cy=\"68\" r=\"6\" fill=\"#fff\" stroke=\"#16201b\" stroke-width=\"2\"/><path d=\"M50 64.5l3 3-1.5 4h-3l-1.5-4z\" fill=\"#16201b\"/></svg>"}, {"k": "def", "n": "수비", "d": "태클·가로채기·위치 선정", "c": ["수비 위치를 잘 몰라 자주 뚫려요", "앞에 오는 상대만 막고 뒷공간을 놓쳐요", "기본 위치를 지키고 몸싸움을 피하지 않아요", "패스 길을 읽고 가로채기를 자주 해요", "수비 라인을 이끌고 1대1에서 거의 안 뚫려요"], "svg": "<svg viewBox=\"0 0 140 90\"><rect width=\"140\" height=\"90\" rx=\"12\" fill=\"#eaf1ee\"/><g stroke=\"#16201b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><circle cx=\"96\" cy=\"18\" r=\"7\" fill=\"#5cc4ef\" stroke=\"none\"/><path d=\"M96 26l2 22M97 34l-11 4M97 34l11 6M98 48l-6 22M98 48l12 18\"/><circle cx=\"40\" cy=\"34\" r=\"7\" fill=\"#f9c300\" stroke=\"none\"/><path d=\"M44 41l10 16M48 48l-12 2M50 50l12-10M54 57l22 14M54 57l-14 16\"/></g><circle cx=\"82\" cy=\"72\" r=\"6\" fill=\"#fff\" stroke=\"#16201b\" stroke-width=\"2\"/><path d=\"M82 68.5l3 3-1.5 4h-3l-1.5-4z\" fill=\"#16201b\"/><path d=\"M74 60l-4-6M80 58l0-7M86 60l4-6\" stroke=\"#5f9e35\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"}, {"k": "stam", "n": "체력", "d": "경기 내내 뛰는 지구력", "c": ["10~15분 뛰면 많이 지쳐요", "한 쿼터(약 25분)는 버텨요", "전반을 꾸준히 뛰고 후반에 조금 처져요", "2시간 중 대부분을 공수 오가며 뛰어요", "끝까지 지치지 않고 마지막에도 전력 질주해요"], "svg": "<svg viewBox=\"0 0 140 90\"><rect width=\"140\" height=\"90\" rx=\"12\" fill=\"#fff6dc\"/><rect x=\"82\" y=\"22\" width=\"42\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"#16201b\" stroke-width=\"2.5\"/><rect x=\"124\" y=\"28\" width=\"4\" height=\"10\" rx=\"1\" fill=\"#16201b\"/><g fill=\"#7dbb4f\"><rect x=\"86\" y=\"26\" width=\"8\" height=\"14\" rx=\"1\"/><rect x=\"96\" y=\"26\" width=\"8\" height=\"14\" rx=\"1\"/><rect x=\"106\" y=\"26\" width=\"8\" height=\"14\" rx=\"1\"/></g><path d=\"M92 62c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z\" fill=\"#e07a7a\"/><g stroke=\"#16201b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><circle cx=\"38\" cy=\"18\" r=\"7\" fill=\"#f9c300\" stroke=\"none\"/><path d=\"M37 26l-4 22M36 34l12 4 4-8M36 34l-12 4-2 8M33 48l12 8 0 14M33 48l-8 10-10 4\"/></g></svg>"}];
+const myRate=()=>((S.members[S.me.key]||{}).rate)||{};
+function radarSvg(v){
+  const cx=150,cy=135,R=92,n=6,pt=(i,r)=>{const a=(-90+60*i)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  let g='';for(let l=5;l>=1;l--){g+=`<polygon points="${RS.map((_,i)=>pt(i,R*l/5).join(',')).join(' ')}" fill="${l%2?'#f6f9f2':'#fff'}" stroke="#e1e7dc"/>`}
+  for(let i=0;i<n;i++){const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e1e7dc"/>`}
+  const pts=RS.map((s,i)=>pt(i,R*(v[s.k]||0)/5));
+  g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="rgba(181,210,27,.38)" stroke="#5f9e35" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pts.forEach((p,i)=>{if(v[RS[i].k])g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#5f9e35"/>`});
+  RS.forEach((s,i)=>{const[x,y]=pt(i,R+24);g+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#16201b">${s.n}</text><text x="${x}" y="${y+15}" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="700" fill="${v[s.k]?'#5f9e35':'#9aa39d'}">${v[s.k]?'A'+v[s.k]:'-'}</text>`});
+  return `<svg viewBox="0 0 300 280" role="img" aria-label="내 능력치 6각형">${g}</svg>`;
+}
+function rRate(){
+  const v=myRate();const done=RS.filter(s=>v[s.k]).length;
+  $('#radar').innerHTML=radarSvg(v);
+  const avg=done?RS.reduce((a,s)=>a+(v[s.k]||0),0)/done:0;
+  $('#rsum').innerHTML=done?`<span>종합 <b>A${Math.round(avg)}</b></span><span class="mut">평균 ${avg.toFixed(1)} · ${done}/6 항목</span>`:'<span class="mut">아래에서 항목별로 등급을 눌러 주세요.</span>';
+  $('#rlist').innerHTML=RS.map(s=>{const g=v[s.k]||0;return `<div class="card ritem">
+    <div class="rtop"><div class="rpic" aria-hidden="true">${s.svg}</div><div><h3>${s.n}</h3><p class="mut sm">${s.d}</p></div></div>
+    <div class="rgr">${[1,2,3,4,5].map(i=>`<button class="${g===i?'on':''}" data-act="rate" data-k="${s.k}" data-g="${i}" aria-pressed="${g===i}">A${i}</button>`).join('')}</div>
+    <p class="rdesc">${g?`<b>A${g}</b> · ${s.c[g-1]}`:'<span class="mut">등급을 고르면 기준이 나와요.</span>'}</p>
+    <details class="sm"><summary>등급 기준 모두 보기</summary><ol class="rcrit">${s.c.map((c,i)=>`<li><b>A${i+1}</b> ${c}</li>`).join('')}</ol></details>
+  </div>`}).join('');
+}
+async function saveRate(k,g){
+  const me=S.me;if(!me)return;const cur=S.members[me.key];const rate={...myRate(),[k]:g};
+  if(cur)cur.rate=rate;else S.members[me.key]={name:me.name,grade:'회원',joined:today(),rate};
+  rRate();
+  await w(()=>cur?db.doc('members/'+me.key).update({rate}):db.doc('members/'+me.key).set({name:me.name,grade:'회원',joined:today(),rate}));
+}
 /* ---------- 렌더 ---------- */
 function render(){
   if(!S.ready)return;setTimeout(fillWx,0);
@@ -400,13 +452,13 @@ function render(){
   $('#myname').textContent=S.me.name;$('#mygrade').innerHTML=badge(gradeOf(S.me.key));
   const r=route();
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
-  for(const v of['home','match','attend','board','members'])$('#v-'+v).hidden=v!==r;
+  for(const v of['home','rate','match','attend','board','members'])$('#v-'+v).hidden=v!==r;
   document.querySelectorAll('.admin-only').forEach(e=>e.hidden=!admin());
-  $('#mbar').hidden=r==='members'||r==='home';
+  $('#mbar').hidden=r==='members'||r==='home'||r==='rate';
   $('#msel').innerHTML=S.matches.length?S.matches.slice().reverse().map(x=>`<option value="${esc(x.date)}"${x.date===S.sel?' selected':''}>${esc(fmt(x.date))}${x.date===today()?' · 오늘':''}</option>`).join(''):'<option>경기 없음</option>';
   const M=curMatch();
   $('#minfo').innerHTML=M?`<div class="mk">경기 일정</div><div class="mv">${esc(fmt(M.date))}</div><div>${esc(M.time||'')}</div><div class="ms">${esc(M.place||'')}</div>${M.closed?'<div class="ms" style="color:var(--bad)">팀 선택 마감</div>':''}`:'';$('#mwx').dataset.wx=M?M.date:'';$('#mwx').parentNode.hidden=!M;if(M&&!$('#mwx').innerHTML)$('#mwx').innerHTML='<div class="mk">날씨</div><div class="ms">불러오는 중…</div>';
-  if(r==='home')rHome();else if(r==='match')rMatch(M);else if(r==='attend')rAttend(M);else if(r==='board')rBoard(M);else rMembers();
+  if(r==='home')rHome();else if(r==='rate')rRate();else if(r==='match')rMatch(M);else if(r==='attend')rAttend(M);else if(r==='board')rBoard(M);else rMembers();
 }
 
 function rMatch(M){
@@ -521,6 +573,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;
   const a=b.dataset.act;const M=curMatch();
   if(a==='logout')return logout();
+  if(a==='rate')return saveRate(b.dataset.k,+b.dataset.g);
   if(a==='team'&&M){if(M.closed&&!admin())return toast('팀 선택이 마감됐어요.');
     const id=eid(M.date,S.me.key);const cur=S.entries[id]||{};const t=b.dataset.t;
     return w(()=>db.doc('entries/'+id).set({date:M.date,key:S.me.key,name:S.me.name,team:t,pos:t==='X'?'':(cur.pos||''),noShow:false,at:Date.now()}),t==='X'?'불참으로 표시했어요.':'팀을 골랐어요.')}
