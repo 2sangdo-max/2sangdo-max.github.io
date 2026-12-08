@@ -215,6 +215,81 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
 #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .card{padding:14px;border-radius:14px}
 }
+
+/* ===== 고급 디테일 (전체 다듬기) ===== */
+:root{--sh1:0 1px 2px rgba(16,24,20,.04),0 6px 20px rgba(16,24,20,.05);--sh2:0 2px 6px rgba(16,24,20,.06),0 14px 34px rgba(16,24,20,.08);--ring:0 0 0 4px rgba(95,158,53,.16)}
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{background:#fafbf8;letter-spacing:-.01em;word-break:keep-all}
+::selection{background:#e3f1cf}
+.card{border:1px solid rgba(22,32,27,.06);border-radius:20px;box-shadow:var(--sh1);padding:20px;margin-bottom:14px}
+h2{font-size:20px;letter-spacing:-.035em;margin-bottom:14px}
+.mut{color:#7a857f}
+.btn{border-radius:14px;border:1px solid rgba(22,32,27,.1);box-shadow:0 1px 2px rgba(16,24,20,.04);transition:transform .12s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+.btn:active,.seg button:active,.chip:active,.bib:active,.rgr button:active,nav a:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,#6cae3f,#5a9a31);border-color:transparent;box-shadow:0 6px 16px rgba(95,158,53,.28)}
+.btn.warn{background:#fff}
+.btn:disabled{opacity:.45;box-shadow:none}
+input,select{transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,select:focus{outline:none;border-color:#7fb85a!important;box-shadow:var(--ring)}
+:focus-visible{outline:3px solid #b5d21b;outline-offset:2px}
+.seg{background:#f1f4ee;border:0;border-radius:14px;padding:4px;gap:4px}
+.seg button{border-radius:11px;background:transparent;min-height:40px;transition:background .2s ease,box-shadow .2s ease,color .2s}
+.seg button.on{box-shadow:0 2px 8px rgba(16,24,20,.1)}
+.badge{font-size:12px;padding:3px 9px;letter-spacing:0}
+.g-회원{background:#e4f4d8;color:#3d6e1c}
+.chip{background:#fff;border:1px solid rgba(22,32,27,.1);transition:all .18s ease}
+.chip.sel{box-shadow:0 4px 12px rgba(95,158,53,.25)}
+.bib{border-radius:18px;box-shadow:0 6px 16px rgba(16,24,20,.08);transition:transform .15s ease,box-shadow .2s ease,opacity .2s}
+.bib.sel{box-shadow:0 0 0 3px #16201b,0 10px 24px rgba(16,24,20,.15);border-color:transparent}
+.bib.dim{opacity:.55}
+.nogo{border-radius:14px!important}
+.tile{background:#fff;border:1px solid rgba(22,32,27,.06);border-radius:18px;box-shadow:var(--sh1)}
+.tile .n{background:linear-gradient(135deg,#4f8f26,#8cc63f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.next{border:1px solid rgba(22,32,27,.06);border-radius:22px;box-shadow:var(--sh2);background:linear-gradient(160deg,#fff 50%,#f3f9e8)}
+.hero{border-bottom:0;padding-bottom:18px;margin-bottom:14px}
+.empty{border-radius:16px;background:#f4f7f1;border:1px dashed rgba(22,32,27,.12)}
+.roster li{border-top:1px solid rgba(22,32,27,.06)}
+.roster .pc{background:#f1f4ee;border-radius:8px}
+.team{border-top-width:6px}
+.mbox{border-radius:18px;box-shadow:0 1px 2px rgba(16,24,20,.03)}
+.mbar select,.msel,#rsel,#fsel{border-radius:12px;border:1px solid rgba(22,32,27,.1);box-shadow:0 1px 2px rgba(16,24,20,.04)}
+.pitch{border-radius:20px;box-shadow:0 16px 40px rgba(20,60,35,.22)}
+.bench{border-radius:16px;background:#f4f7f1}
+.tok b{box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 -3px 0 rgba(0,0,0,.08)}
+.rgr button{border-radius:13px;border:1px solid rgba(22,32,27,.1);transition:all .18s ease}
+.rgr button.on{background:linear-gradient(180deg,#e6f3d2,#d3eab6);border-color:#7fb85a;box-shadow:0 4px 12px rgba(95,158,53,.22)}
+.rdesc{border-radius:12px}
+.ritem .rpic svg{border-radius:14px;box-shadow:0 4px 14px rgba(16,24,20,.08)}
+.pchip{border:0;box-shadow:0 1px 2px rgba(16,24,20,.06)}
+.ts{border:0;box-shadow:0 1px 2px rgba(16,24,20,.05);border-radius:14px}
+.addrow2,.addrow{border-top:1px solid rgba(22,32,27,.06)}
+#toast{border-radius:14px;background:rgba(19,34,26,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.2);font-weight:600}
+/* header & nav glass */
+.top{background:rgba(255,255,255,.97);border-bottom:1px solid rgba(22,32,27,.06)}
+a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}a.btn.pri{color:#fff}
+nav a{border-radius:10px;transition:color .2s ease}
+/* login */
+.login{background:radial-gradient(60% 40% at 15% 10%,#f1f9e3 0,transparent 70%),radial-gradient(50% 40% at 90% 20%,#e6f4fc 0,transparent 70%),radial-gradient(60% 40% at 50% 100%,#fff6dc 0,transparent 70%),#fff}
+.lbox{background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(22,32,27,.06);border-radius:28px;padding:34px 24px 26px;box-shadow:var(--sh2)}
+.lbox svg{filter:drop-shadow(0 8px 14px rgba(120,160,40,.22))}
+.lbox input{border:1px solid rgba(22,32,27,.12);border-radius:16px;background:#fff}
+.lbox .btn{border-radius:16px}
+/* page transitions */
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main>section:not([hidden]),.lbox{animation:vin .32s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){main>section:not([hidden]),.lbox{animation:none}}
+@media(max-width:760px){
+  .card{padding:16px;border-radius:18px}
+  nav{background:rgba(255,255,255,.9);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid rgba(22,32,27,.06);box-shadow:0 -6px 24px rgba(16,24,20,.06)}
+  nav a{border-top:0;position:relative;color:#9aa39d}
+  nav a.on{color:#16201b}
+  nav a.on::before{content:"";position:absolute;top:0;left:50%;width:22px;height:3px;border-radius:0 0 3px 3px;background:#8cc63f;transform:translateX(-50%)}
+  nav a .ic{transition:transform .2s ease;filter:grayscale(.6);opacity:.75}
+  nav a.on .ic{transform:translateY(-2px) scale(1.08);filter:none;opacity:1}
+}
+body.adm{background:#eef1ec}
+body.adm .top{background:rgba(31,42,36,.94)}
+@media(max-width:760px){body.adm nav{background:rgba(31,42,36,.95)}body.adm nav a.on{color:#fff}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
