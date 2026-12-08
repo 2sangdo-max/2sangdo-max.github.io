@@ -373,8 +373,9 @@ const wxKind=c=>c===0?'sun':c<=2?'part':c===3?'cloud':c<=48?'fog':c<=67||(c>=80&
 const wxWord=c=>c===0?'맑음':c<=2?'구름 조금':c===3?'흐림':c<=48?'안개':c<=67||(c>=80&&c<=82)?'비':c<=77||c===85||c===86?'눈':'뇌우';
 function fillWx(){
   const els=[...document.querySelectorAll('[data-wx]')].filter(e=>e.dataset.wx);if(!els.length)return;
-  if(!WX){if(!wxP)wxP=fetch('https://api.open-meteo.com/v1/forecast?latitude=37.598&longitude=127.178&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FSeoul&forecast_days=16')
-    .then(r=>r.json()).then(j=>{WX=j.hourly;fillWx()}).catch(()=>{});return}
+  if(WX==='err'){for(const el of els)el.textContent='날씨 정보를 불러오지 못했어요';return}
+  if(!WX){for(const el of els)if(!el.textContent)el.textContent='날씨 불러오는 중…';if(!wxP)wxP=fetch('https://api.open-meteo.com/v1/forecast?latitude=37.598&longitude=127.178&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FSeoul&forecast_days=16')
+    .then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{if(!j.hourly||!j.hourly.time)throw Error('no data');WX=j.hourly;fillWx()}).catch(e=>{console.warn('weather',e);WX='err';fillWx()});return}
   for(const el of els){const d=el.dataset.wx;const i=WX.time.indexOf(d+'T20:00');
     if(i<0){el.textContent='';continue}
     const t=Math.round((WX.temperature_2m[i]+WX.temperature_2m[i+1])/2),pp=Math.max(WX.precipitation_probability[i]||0,WX.precipitation_probability[i+1]||0),c=WX.weather_code[i];
