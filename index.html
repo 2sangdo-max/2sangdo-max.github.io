@@ -142,6 +142,7 @@ td select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);back
 @media(max-width:760px){.grid2,.board{grid-template-columns:minmax(0,1fr)}.pitch{max-width:440px;margin:0 auto}}
 @media(max-width:600px){.bibs{grid-template-columns:1fr 1fr}.nogo{grid-column:1/-1;min-height:52px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 [hidden]{display:none!important}
+.lnote{margin:22px 0 0;font-size:12px;line-height:1.5;color:var(--mut);word-break:keep-all}
 .who b,.ghostbtn{white-space:nowrap}
 @media(max-width:420px){.admtx{display:none}.top .wm{font-size:20px}.brand svg{width:26px;height:29px}.brand{gap:6px}}
 .hrate{display:flex;align-items:center;justify-content:space-between;gap:12px}.hrate .d2{font-size:18px;font-weight:700}.hrate .d2 b{color:var(--grass);font-size:22px}
@@ -235,6 +236,7 @@ main{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
       <p style="margin:0 0 10px"><b id="lnewname"></b> 이름은 처음이에요. 준회원으로 새로 등록할까요?</p>
       <div style="display:flex;gap:8px"><button type="button" class="btn pri" id="lreg" style="flex:1">등록하기</button><button type="button" class="btn" id="lcancel">취소</button></div>
     </div>
+    <p class="lnote">*정보 노출 및 유포하시는 경우를 포함한 어플에서 발생하는 모든 책임은 사용자에게 있습니다.</p>
   </form>
 </section>
 
