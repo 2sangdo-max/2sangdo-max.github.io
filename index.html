@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261209013637";
+<script>const BUILD="20261209022548";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -346,6 +346,18 @@ body.adm .top{background:rgba(31,42,36,.94)}
 .achk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px}
 .arec-on{background:#fde3e3!important;border-color:#d23c3c!important;color:#b02a2a!important}
 .fshape{font-size:14px;color:var(--mut)}.fshape b{color:var(--ink)}
+
+/* 승률·평점 */
+.wdl{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.wdl .big2{font-size:40px;font-weight:800;line-height:1;color:var(--grass)}
+.rlist{list-style:none;margin:12px 0 0;padding:0}.rlist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.rr{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}.rr.w{background:#4f9a0e}.rr.d{background:#9aa39d}.rr.l{background:#d2645c}
+.rlist .sc{font-weight:800;font-variant-numeric:tabular-nums}.rlist .mr{margin-left:auto;white-space:nowrap}
+.rtags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.rtags button{min-height:42px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600}
+.rtags button.sel{background:#e6f3d2;border-color:#7fb85a}.rtags button.neg.sel{background:#fde3e3;border-color:#d2645c}
+.rstep{display:flex;align-items:center;gap:12px;margin:8px 0}.rstep .v{font-size:40px;font-weight:800;min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--grass)}.rstep .btn{min-width:52px;font-size:22px}
+.scbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.scbox .tm{font-weight:800;min-width:4.5em}.scbox .n{font-size:30px;font-weight:800;min-width:1.6ch;text-align:center;font-variant-numeric:tabular-nums}.scbox .btn{min-width:44px;padding:0 10px}
+.rtb{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;background:#e6f3d2;color:#2f5f0a}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -394,6 +406,8 @@ body.adm .top{background:rgba(31,42,36,.94)}
         <div class="next" id="hnext"></div>
       </div>
       <div class="card hrate" id="hrate"></div>
+      <div class="card" id="hmyr" hidden></div>
+      <div class="card" id="hrec"></div>
       <div class="tiles" id="htiles"></div>
     </section>
     <div class="mbar" id="mbar"><select id="msel" aria-label="경기 선택"></select><div class="mboxes"><div class="mbox" id="minfo"></div><div class="mbox wxbox" id="mwx"></div></div></div>
@@ -761,10 +775,12 @@ function rMatch(M){
 function admMatchR(M){
   if(!M){$('#admMatch').innerHTML='<div class="empty">경기가 없어요.</div>';$('#admRoster').innerHTML='';return}
   const list=entriesFor(M.date);
-  $('#admRoster').innerHTML=['A','B','X'].map(t=>{const ps=list.filter(e=>e.team===t);return `<div style="margin-bottom:10px"><b>${tName(M,t)}</b> <span class="mut sm">${ps.length}명</span>${ps.length?`<ul class="roster">${ps.map(e=>`<li><span class="pc">${esc(e.pos||'-')}</span><span class="nm">${esc(e.name)}</span><button class="x" data-act="unentry" data-id="${esc(eid(e.date,e.key))}" aria-label="빼기">×</button></li>`).join('')}</ul>`:''}</div>`}).join('');
+  $('#admRoster').innerHTML=['A','B','X'].map(t=>{const ps=list.filter(e=>e.team===t);return `<div style="margin-bottom:10px"><b>${tName(M,t)}</b> <span class="mut sm">${ps.length}명</span>${ps.length?`<ul class="roster">${ps.map(e=>`<li><span class="pc">${esc(e.pos||'-')}</span><span class="nm">${esc(e.name)}${e.rt&&e.rt.v?`<span class="rtb">평점 ${(+e.rt.v).toFixed(1)}</span>`:''}</span><button class="x" data-act="unentry" data-id="${esc(eid(e.date,e.key))}" aria-label="빼기">×</button></li>`).join('')}</ul>`:''}</div>`}).join('');
   {
     const opts=Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')).map(([k,m])=>`<option value="${esc(k)}">${esc(m.name)}</option>`).join('');
-    $('#admMatch').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">
+    const R=M.result;const scb=t=>`<div style="display:flex;align-items:center;gap:6px"><span class="tm">${tName(M,t)}</span><button class="btn" data-ract="sc" data-t="${t}" data-d="-1" aria-label="빼기">−</button><span class="n">${R?(t==='A'?R.a:R.b):'-'}</span><button class="btn" data-ract="sc" data-t="${t}" data-d="1" aria-label="더하기">+</button></div>`;
+    const resBox=`<div class="scbox"><b style="width:100%">경기 결과 (스코어)</b>${scb('A')}${scb('B')}<span class="mut sm" style="width:100%">${R?(R.a>R.b?tName(M,'A')+' 승리':R.a<R.b?tName(M,'B')+' 승리':'무승부')+' · 누르는 즉시 저장되고 회원 승률에 반영돼요.':'+ 버튼을 누르면 결과 기록이 시작돼요. 0:0 무승부라면 아래 버튼을 눌러 주세요.'}</span>${R?'<button class="btn warn sm" data-ract="scclear">결과 지우기</button>':'<button class="btn sm" data-ract="sc00">0:0으로 기록</button>'}</div>`;
+    $('#admMatch').innerHTML=resBox+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn" data-act="close">${M.closed?'팀 선택 다시 열기':'팀 선택 마감하기'}</button>
       <button class="btn warn" data-act="delmatch">이 경기 삭제</button></div>
       <div class="form" style="margin-top:12px"><label>회원을 팀에 넣기<select id="addMem">${opts}</select></label>
@@ -828,10 +844,11 @@ function rHome(){
     <div class="go"><a class="btn pri" href="#match" data-sel="${esc(N.date)}">${e?'팀 바꾸기':'팀 고르기'}</a><a class="btn" href="#board" data-sel="${esc(N.date)}">전략판</a></div>`}
   const g=pGrade(S.me.key),sc=pScore(S.me.key);
   $('#hrate').innerHTML=`<div><div class="mut sm">나의 눈부신 실력 ✨</div><div class="d2">${g?`종합 <b>${g}</b> <span class="mut sm">· ${sc}점</span>`:'아직 평가 전이에요'}</div></div><a class="btn" href="#rate">${g?'실력 수정':'평가하기'}</a>`;
-  const past=S.matches.filter(x=>x.date<=t).length;
+  const R=myRec(S.me.key);const rts=Object.values(S.entries).filter(x=>x.key===S.me.key&&x.rt&&x.rt.v).map(x=>+x.rt.v);const ravg=rts.length?(rts.reduce((a,v)=>a+v,0)/rts.length).toFixed(1):null;
   $('#htiles').innerHTML=`<div class="tile"><div class="n">${s.rate==null?'–':s.rate+'%'}</div><div class="l">내 출석률${s.tot?` (${s.att}/${s.tot})`:''}</div></div>
-  <div class="tile"><div class="n">${Object.keys(S.members).length}</div><div class="l">등록 회원</div></div>
-  <div class="tile"><div class="n">${past}</div><div class="l">지난 경기</div></div>`;
+  <div class="tile"><div class="n">${R.rate==null?'–':R.rate+'%'}</div><div class="l">내 승률${R.n?` (${R.w}승 ${R.d}무 ${R.l}패)`:''}</div></div>
+  <div class="tile"><div class="n">${ravg||'–'}</div><div class="l">내 평균 평점${rts.length?` (${rts.length}경기)`:''}</div></div>`;
+  rRec(R);rMyRt();
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-sel]');if(a)S.sel=a.dataset.sel});
 const tok=(e,sp)=>`<div class="tok ${e.team}" data-k="${esc(e.key)}"${sp?` style="left:${+sp.x}%;top:${+sp.y}%"`:''}><b class="${(S.members[e.key]||{}).badge?'bdg':''}">${esc((S.members[e.key]||{}).badge||e.pos||'?')}</b><span>${esc(e.name)}${admin()&&pGrade(e.key)?' · '+pGrade(e.key):''}</span></div>`;
@@ -1200,6 +1217,48 @@ const aEnd=cancel=>{if(!adrag)return;const d=adrag;adrag=null;d.el.classList.rem
   anDraw();anBtns()};
 window.addEventListener('pointerup',()=>aEnd(false));
 window.addEventListener('pointercancel',()=>aEnd(true));
+
+/* ---------- 승률 · 경기 결과 · 내 평점 ---------- */
+const RTAG=[['goal','⚽ 골을 넣었어요',.8],['ast','🅰️ 도움(어시스트)을 했어요',.6],['chance','🎯 결정적인 찬스를 만들었어요',.4],['pass','🔁 패스 실수가 거의 없었어요',.3],['tackle','🛡️ 태클·가로채기로 공을 뺏었어요',.3],['duel','🧱 1대1 수비에서 잘 막았어요',.3],['run','🏃 끝까지 많이 뛰었어요',.3],['save','🧤 실점 위기를 막아냈어요',.5],['talk','📣 콜·소통으로 팀을 이끌었어요',.2],['err','😓 내 실수로 실점·위기가 났어요',-.6]];
+function myRec(k){const o={w:0,d:0,l:0,list:[]};for(const x of S.matches){const r=x.result;if(!r||r.a==null||r.b==null)continue;const e=S.entries[eid(x.date,k)];if(!present(e))continue;
+  const my=e.team==='A'?r.a:r.b,op=e.team==='A'?r.b:r.a;const res=my>op?'w':my<op?'l':'d';o[res]++;o.list.push({M:x,e,res,my,op})}
+  o.n=o.w+o.d+o.l;o.rate=o.n?Math.round(o.w/o.n*100):null;o.list.reverse();return o}
+function rRec(R){
+  const el=$('#hrec');if(!el)return;
+  if(!R.n){el.innerHTML=`<div class="mut sm">내 경기 기록</div><p style="margin:6px 0 0">아직 결과가 기록된 경기가 없어요. 관리자가 경기 스코어를 적으면 여기에 내 승·무·패가 쌓여요.</p>`;return}
+  el.innerHTML=`<div class="mut sm">내 경기 기록</div><div class="wdl"><span class="big2">${R.rate}%</span><span><b>${R.w}승 ${R.d}무 ${R.l}패</b> <span class="mut sm">· ${R.n}경기</span></span></div>
+  <ul class="rlist">${R.list.slice(0,5).map(x=>`<li><span class="rr ${x.res}">${{w:'승',d:'무',l:'패'}[x.res]}</span><span>${esc(fmt(x.M.date))}<br><span class="mut sm">${tName(x.M,x.e.team)}</span></span><span class="sc">${x.my} : ${x.op}</span><span class="mr mut sm">${x.e.rt&&x.e.rt.v?'내 평점 <b style="color:var(--ink)">'+(+x.e.rt.v).toFixed(1)+'</b>':''}</span></li>`).join('')}</ul>`;
+}
+const mEnded=x=>{const t=today();if(x.date<t)return true;if(x.date>t)return false;const h=+(String(x.time||'').match(/~\s*(\d{1,2})/)||[])[1]||22;return new Date().getHours()>=h-1};
+function rtTarget(){const ms=S.matches.filter(mEnded).slice().reverse();for(const x of ms){const e=S.entries[eid(x.date,S.me.key)];if(present(e))return{M:x,e}}return null}
+const rtSuggest=tags=>{let v=6;for(const[k,,d]of RTAG)if(tags.includes(k))v+=d;return Math.min(10,Math.max(4,Math.round(v*2)/2))};
+function rMyRt(){
+  const el=$('#hmyr');if(!el)return;const T=rtTarget();if(!T){el.hidden=true;return}el.hidden=false;
+  const id=eid(T.M.date,S.me.key);const cur=T.e.rt;let D=S.rtD;
+  if(!D||D.id!==id){D=S.rtD={id,open:!cur,v:cur?+cur.v:6,tags:cur?(cur.tags||[]).slice():[],touched:!!cur}}
+  const R=T.M.result;const rs=R?(()=>{const my=T.e.team==='A'?R.a:R.b,op=T.e.team==='A'?R.b:R.a;return ` · ${my}:${op} ${my>op?'승':my<op?'패':'무'}`})():'';
+  const head=`<div class="mut sm">지난 경기 내 평점 · ${esc(fmt(T.M.date))} · ${tName(T.M,T.e.team)}${rs}</div>`;
+  if(!D.open){el.innerHTML=`${head}<div class="hrate" style="margin-top:6px"><div class="d2">${cur?`<b>${(+cur.v).toFixed(1)}</b>점 <span class="mut sm">${(cur.tags||[]).map(k=>(RTAG.find(r=>r[0]===k)||[,''])[1].split(' ')[0]).join(' ')}</span>`:'아직 평점을 안 줬어요'}</div><button class="btn" data-ract="open">${cur?'평점 고치기':'평점 주기'}</button></div>`;return}
+  el.innerHTML=`${head}<h3 style="margin:8px 0 0;font-size:18px">그날 나는 몇 점이었나요?</h3>
+  <p class="mut sm" style="margin:4px 0 0">해당하는 근거를 고르면 추천 점수가 나와요. 마지막엔 직접 조절해도 돼요. (보통 6.0 · 최고 10.0)</p>
+  <div class="rtags">${RTAG.map(([k,l,d])=>`<button class="${D.tags.includes(k)?'sel':''}${d<0?' neg':''}" data-ract="tag" data-k="${k}" aria-pressed="${D.tags.includes(k)}">${l}</button>`).join('')}</div>
+  <div class="rstep"><button class="btn" data-ract="dv" data-d="-0.5" aria-label="0.5점 내리기">−</button><span class="v">${D.v.toFixed(1)}</span><button class="btn" data-ract="dv" data-d="0.5" aria-label="0.5점 올리기">+</button><span class="mut sm">추천 ${rtSuggest(D.tags).toFixed(1)}</span></div>
+  <div class="lrow2"><button class="btn pri" data-ract="save">평점 저장</button><button class="btn" data-ract="cancel">닫기</button></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ract]');if(!b||!S.me)return;const a=b.dataset.ract;
+  if(['sc','sc00','scclear'].includes(a)){if(!admin())return;const M=curMatch();if(!M)return;
+    if(a==='scclear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 지워요';return}return w(()=>db.doc('matches/'+M.date).update({result:null}),'결과를 지웠어요.')}
+    const R=M.result?{a:+M.result.a||0,b:+M.result.b||0}:{a:0,b:0};if(a==='sc'){const k=b.dataset.t==='A'?'a':'b';R[k]=Math.max(0,R[k]+(+b.dataset.d))}
+    M.result=R;admMatchR(M);return w(()=>db.doc('matches/'+M.date).update({result:{a:R.a,b:R.b,at:Date.now(),by:S.me.name}}))}
+  const D=S.rtD;if(!D)return;
+  if(a==='open'){D.open=true}
+  else if(a==='cancel'){D.open=false}
+  else if(a==='tag'){const k=b.dataset.k;D.tags=D.tags.includes(k)?D.tags.filter(x=>x!==k):[...D.tags,k];if(!D.touched)D.v=rtSuggest(D.tags)}
+  else if(a==='dv'){D.v=Math.min(10,Math.max(4,D.v+(+b.dataset.d)));D.touched=true}
+  else if(a==='save'){const ok=await w(()=>db.doc('entries/'+D.id).update({rt:{v:D.v,tags:D.tags,at:Date.now()}}),'평점을 저장했어요.');if(ok){D.open=false;D.touched=true}}
+  rMyRt();
+});
 
 }
 </script>
