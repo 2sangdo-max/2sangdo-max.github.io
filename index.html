@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261209023029";
+<script>const BUILD="20261209023749";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -330,7 +330,7 @@ body.adm .top{background:rgba(31,42,36,.94)}
 .atok{position:absolute;transform:translate(-50%,-50%);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;z-index:2;padding:4px}
 .atok i{display:grid;place-items:center;width:38px;height:37px;padding-top:7px;box-sizing:border-box;font:800 11px/1 "Pretendard Variable",Pretendard,sans-serif;font-style:normal;color:#3a1d12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 50'%3E%3Cpath d='M18 3 L9 6.5 L2 15 L8.5 22 L12.5 19 L12.5 46 Q26 48.5 39.5 46 L39.5 19 L43.5 22 L50 15 L43 6.5 L34 3 Q26 10.5 18 3 Z' fill='%23f8b8a0' stroke='white' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M18 3 Q26 10.5 34 3' fill='none' stroke='rgba%2822%2C32%2C27%2C.28%29' stroke-width='2.4'/%3E%3Cpath d='M12.5 19 L12.5 24 M39.5 19 L39.5 24' stroke='rgba%28255%2C255%2C255%2C.75%29' stroke-width='1.6'/%3E%3Cpath d='M4.6 17.8 L10.6 24.2 M47.4 17.8 L41.4 24.2' stroke='rgba%28255%2C255%2C255%2C.8%29' stroke-width='2'/%3E%3Cpath d='M14 44 Q26 46.2 38 44' fill='none' stroke='rgba%280%2C0%2C0%2C.08%29' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));transition:transform .15s}
 .atok.B i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 50'%3E%3Cpath d='M18 3 L9 6.5 L2 15 L8.5 22 L12.5 19 L12.5 46 Q26 48.5 39.5 46 L39.5 19 L43.5 22 L50 15 L43 6.5 L34 3 Q26 10.5 18 3 Z' fill='%23a9cbf2' stroke='white' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M18 3 Q26 10.5 34 3' fill='none' stroke='rgba%2822%2C32%2C27%2C.28%29' stroke-width='2.4'/%3E%3Cpath d='M12.5 19 L12.5 24 M39.5 19 L39.5 24' stroke='rgba%28255%2C255%2C255%2C.75%29' stroke-width='1.6'/%3E%3Cpath d='M4.6 17.8 L10.6 24.2 M47.4 17.8 L41.4 24.2' stroke='rgba%28255%2C255%2C255%2C.8%29' stroke-width='2'/%3E%3Cpath d='M14 44 Q26 46.2 38 44' fill='none' stroke='rgba%280%2C0%2C0%2C.08%29' stroke-width='3'/%3E%3C/svg%3E");color:#10263f}
-.atok.ball{z-index:3}.atok.ball i{width:20px;height:20px;padding:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1b1b1b 0 20%,transparent 22%),radial-gradient(circle at 35% 30%,#fff 0 50%,#dcdcdc 100%);border:1.5px solid #1b1b1b}
+.atok.ball{z-index:3}.atok.ball i{width:24px;height:24px;padding:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2272%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23f1f3f5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239aa2ab%22%2F%3E%3C%2FradialGradient%3E%3CclipPath%20id%3D%22c%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214.6%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2215%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cg%20clip-path%3D%22url%28%23c%29%22%3E%3Cg%20fill%3D%22%231c2128%22%3E%3Cpolygon%20points%3D%2216.00%2C11.00%2020.76%2C14.45%2018.94%2C20.05%2013.06%2C20.05%2011.24%2C14.45%22%2F%3E%3Cpolygon%20points%3D%2216.00%2C6.60%2011.63%2C3.42%2013.30%2C-1.72%2018.70%2C-1.72%2020.37%2C3.42%22%2F%3E%3Cpolygon%20points%3D%2224.94%2C13.10%2026.61%2C7.95%2032.02%2C7.95%2033.69%2C13.10%2029.31%2C16.27%22%2F%3E%3Cpolygon%20points%3D%2221.53%2C23.60%2026.93%2C23.60%2028.60%2C28.75%2024.23%2C31.93%2019.85%2C28.75%22%2F%3E%3Cpolygon%20points%3D%2210.47%2C23.60%2012.15%2C28.75%207.77%2C31.93%203.40%2C28.75%205.07%2C23.60%22%2F%3E%3Cpolygon%20points%3D%227.06%2C13.10%202.69%2C16.27%20-1.69%2C13.10%20-0.02%2C7.95%205.39%2C7.95%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M16.00%2011.00L16.00%206.60M20.76%2014.45L24.94%2013.10M18.94%2020.05L21.53%2023.60M13.06%2020.05L10.47%2023.60M11.24%2014.45L7.06%2013.10%22%20stroke%3D%22%231c2128%22%20stroke-width%3D%22.9%22%20fill%3D%22none%22%20opacity%3D%22.75%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2215%22%20fill%3D%22none%22%20stroke%3D%22%2314181d%22%20stroke-width%3D%221.1%22%2F%3E%3Cellipse%20cx%3D%2211.2%22%20cy%3D%229.4%22%20rx%3D%224.2%22%20ry%3D%222.6%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%20transform%3D%22rotate%28-28%2011.2%209.4%29%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));animation:aspin 6s linear infinite paused}.aplay .atok.ball i{animation-play-state:running}@keyframes aspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.atok.ball i{animation:none}}
 .atok.drag{z-index:6;cursor:grabbing}.atok.drag i{transform:scale(1.2)}
 .anum{position:absolute;transform:translate(-50%,-50%);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#fff;color:#16201b;font:800 11px/20px "Pretendard Variable",Pretendard,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none;z-index:1;transition:transform .2s,opacity .2s}
 .anum.ball{background:#ffe066}
@@ -378,7 +378,16 @@ body.adm .top{background:rgba(31,42,36,.94)}
 .amode{position:absolute;left:10px;top:10px;z-index:7;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(255,255,255,.92);color:#16201b;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none}
 .amode.rec{background:#d63c3c;color:#fff}.amode.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
-#arecmode{width:100%;min-height:52px;font-size:16px}#arecmode.on{background:#d63c3c;border-color:#d63c3c;color:#fff}
+#arecmode.on{background:#d63c3c;border-color:#d63c3c;color:#fff}
+
+.actl{margin-bottom:10px}
+.arow1{display:flex;gap:8px}.arow1 .btn:first-child{flex:1;min-height:46px;font-size:16px}.arow1 select{min-height:46px;width:auto}
+.arow2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.arow2 .btn{min-height:38px;padding:0 4px;font-size:13px;border-radius:10px;white-space:nowrap}
+.arow2 .btn:disabled{opacity:.4}
+.actl #acount{margin:6px 2px 0;font-size:12.5px}
+#arecmode.on{background:#d63c3c;border-color:#d63c3c;color:#fff;min-height:38px;font-size:13px}
+@media(max-width:760px){.actl{position:sticky;top:58px;z-index:20;background:rgba(250,251,249,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin:-4px -14px 10px;padding:8px 14px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -532,6 +541,11 @@ body.adm .top{background:rgba(31,42,36,.94)}
     <section id="v-anim" hidden>
       <div class="board">
         <div>
+          <div class="actl">
+            <div class="arow1"><button class="btn pri" id="aplay" data-aact="play">▶ 애니메이션 시작</button><select id="aspeed" class="btn" aria-label="속도"><option value="0.5">느리게</option><option value="1" selected>보통</option><option value="2">빠르게</option></select></div>
+            <div class="arow2"><button class="btn" id="arecmode" data-aact="recmode">⏺ 기록 시작</button><button class="btn" id="alink" data-aact="link">🔗 동시에</button><button class="btn" id="aundo" data-aact="undo">↶ 취소</button><button class="btn" id="aclear" data-aact="clear">지우기</button></div>
+            <p class="mut sm" id="acount"></p>
+          </div>
           <div class="pitch" id="apitch">
             <svg viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".35">
               <rect x="1.5" y="1.5" width="65" height="102"/><line x1="1.5" y1="52.5" x2="66.5" y2="52.5"/><circle cx="34" cy="52.5" r="9.15"/>
@@ -540,22 +554,16 @@ body.adm .top{background:rgba(31,42,36,.94)}
               <path d="M26.69 18 A9.15 9.15 0 0 0 41.31 18"/><path d="M26.69 87 A9.15 9.15 0 0 1 41.31 87"/></g>
               <g fill="rgba(255,255,255,.8)"><circle cx="34" cy="52.5" r=".6"/><circle cx="34" cy="12.5" r=".5"/><circle cx="34" cy="92.5" r=".5"/></g></svg>
             <svg id="alines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="alayer"></div><div class="amode" id="amode"></div></div>
-          <div class="aplaybar"><button class="btn pri" id="aplay" data-aact="play">▶ 애니메이션 시작</button><select id="aspeed" class="btn" aria-label="속도"><option value="0.5">느리게</option><option value="1" selected>보통</option><option value="2">빠르게</option></select></div>
         </div>
         <div>
           <div class="card">
             <h2>애니메이션 전술</h2>
-            <p class="mut sm" style="margin-top:-6px">먼저 선수와 공을 끌어서 시작 위치를 맞추세요. <b>움직임 기록 시작</b>을 누른 뒤 끌면 점선과 순서 번호(1, 2, 3…)가 남고, <b>애니메이션 시작</b>을 누르면 그 순서대로 움직여요.</p>
+            <p class="mut sm" style="margin-top:-6px">먼저 선수와 공을 끌어서 시작 위치를 맞추세요. <b>⏺ 기록 시작</b>을 누른 뒤 끌면 점선과 순서 번호(1, 2, 3…)가 남고, <b>애니메이션 시작</b>을 누르면 그 순서대로 움직여요.</p>
             <h3 class="ah">포메이션 · 초기 세팅 <span class="fshape" id="ashape"></span></h3>
             <div class="fgrid" id="aforms"></div>
             <div class="lrow2"><button class="btn" data-aact="reset">⟲ 초기 세팅</button><button class="btn" id="aopp" data-aact="opp">상대팀 보이기</button></div>
             <h3 class="ah">유니폼 표시</h3>
             <div class="seg" id="alabel"><button data-aact="label" data-v="pos">포지션</button><button data-aact="label" data-v="num">등번호</button></div>
-            <h3 class="ah">움직임 순서</h3>
-            <button class="btn" id="arecmode" data-aact="recmode" style="margin-bottom:8px">⏺ 움직임 기록 시작</button>
-            <div class="lrow2"><button class="btn" id="alink" data-aact="link">🔗 다음 동작 동시에</button><button class="btn" id="aundo" data-aact="undo">↶ 한 단계 취소</button></div>
-            <button class="btn" id="aclear" data-aact="clear" style="width:100%;margin-top:8px">움직임 모두 지우기</button>
-            <p class="mut sm" id="acount"></p>
             <h3 class="ah">음성 설명</h3>
             <button class="btn" id="arec" data-aact="rec" style="width:100%">🎙 설명 녹음하기</button>
             <audio id="aplayer" controls hidden style="width:100%;margin-top:8px"></audio>
@@ -1150,8 +1158,8 @@ function anBtns(){
   $('#alabel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===AN.label));
   $('#alink').classList.toggle('on',AN.link);$('#aundo').disabled=!AN.steps.length||AN.playing;$('#aclear').disabled=!AN.steps.length||AN.playing;
   const g=AN.steps.length?AN.steps[AN.steps.length-1].g:0;
-  $('#arecmode').classList.toggle('on',AN.rec);$('#arecmode').textContent=AN.rec?'⏸ 기록 멈추고 배치 조정':'⏺ 움직임 기록 시작';const mo=$('#amode');mo.className='amode'+(AN.rec?' rec':'');mo.textContent=AN.playing?'재생 중':AN.rec?'움직임 기록 중':'배치 조정 중';
-  $('#acount').textContent=!AN.rec?'지금은 배치 조정 중이에요. 선수와 공을 끌어서 시작 위치를 맞춘 뒤 위의 기록 시작 버튼을 누르세요.'+(AN.steps.length?` (기록된 움직임 ${AN.steps.length}개)`:''):AN.steps.length?`지금까지 ${g}단계, 움직임 ${AN.steps.length}개. ${AN.link?'다음에 끄는 것은 '+g+'번과 동시에 움직여요.':'다음에 끄는 것은 '+(g+1)+'번이 돼요.'}`:'아직 움직임이 없어요. 선수나 공을 끌어 보세요.';
+  $('#arecmode').classList.toggle('on',AN.rec);$('#arecmode').textContent=AN.rec?'⏸ 기록 멈춤':'⏺ 기록 시작';const mo=$('#amode');mo.className='amode'+(AN.rec?' rec':'');mo.textContent=AN.playing?'재생 중':AN.rec?'움직임 기록 중':'배치 조정 중';
+  $('#acount').textContent=!AN.rec?'지금은 배치 조정 중이에요. 선수와 공을 끌어서 시작 위치를 맞춘 뒤 ⏺ 기록 시작을 누르세요.'+(AN.steps.length?` (기록된 움직임 ${AN.steps.length}개)`:''):AN.steps.length?`지금까지 ${g}단계, 움직임 ${AN.steps.length}개. ${AN.link?'다음에 끄는 것은 '+g+'번과 동시에 움직여요.':'다음에 끄는 것은 '+(g+1)+'번이 돼요.'}`:'아직 움직임이 없어요. 선수나 공을 끌어 보세요.';
   $('#aplay').textContent=AN.playing?'⏹ 멈추기':'▶ 애니메이션 시작';
   $('#arec').textContent=arec?'⏹ 녹음 멈추기':(AN.audio?'🎙 다시 녹음하기':'🎙 설명 녹음하기');$('#arec').classList.toggle('arec-on',!!arec);
   const pl=$('#aplayer');if(AN.audio){if(pl.dataset.src!==String(AN.audio.length)+AN.audio.slice(-20)){pl.src=AN.audio;pl.dataset.src=String(AN.audio.length)+AN.audio.slice(-20)}pl.hidden=false;$('#aaudrow').hidden=false}else{pl.hidden=true;$('#aaudrow').hidden=true;pl.removeAttribute('src');pl.dataset.src=''}
@@ -1222,7 +1230,7 @@ document.addEventListener('click',async e=>{
   else if(a==='link'){AN.link=!AN.link}
   else if(a==='recmode'){AN.rec=!AN.rec;if(AN.rec)toast('이제 끄는 움직임이 순서대로 기록돼요.')}
   else if(a==='undo'){AN.steps.pop();anRecalc()}
-  else if(a==='clear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 모두 지워요';setTimeout(()=>{delete b.dataset.sure;b.textContent='움직임 모두 지우기'},3000);return}delete b.dataset.sure;b.textContent='움직임 모두 지우기';AN.steps=[];anRecalc()}
+  else if(a==='clear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더';setTimeout(()=>{delete b.dataset.sure;b.textContent='지우기'},3000);return}delete b.dataset.sure;b.textContent='지우기';AN.steps=[];anRecalc()}
   else if(a==='delaud'){AN.audio=null}
   else if(a==='save')return anSave();
   else if(a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제돼요';return}delete b.dataset.sure;b.textContent='이 전술 삭제';const id=AN.id;const ok=await w(()=>db.collection('boards').doc(id).delete(),'전술을 삭제했어요.');if(ok){anReset(AN.form,AN.opp);$('#atitle').value='';$('#adesc').textContent=''}}
