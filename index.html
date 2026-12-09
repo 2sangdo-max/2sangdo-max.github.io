@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261208093615";
+<script>const BUILD="20261209012824";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -322,6 +322,7 @@ main>section:not([hidden]),.lbox{animation:vin .32s cubic-bezier(.2,.7,.2,1)}
 body.adm{background:#eef1ec}
 body.adm .top{background:rgba(31,42,36,.94)}
 @media(max-width:760px){body.adm nav{background:rgba(31,42,36,.95)}body.adm nav a.on{color:#fff}}
+.titems{width:100%;border-collapse:collapse;font-size:14px}.titems th,.titems td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}.titems .num{text-align:right;white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -411,11 +412,6 @@ body.adm .top{background:rgba(31,42,36,.94)}
       <div class="card"><h2>참가 명단 정리</h2><div id="admRoster"></div></div>
       <div class="card"><h2>출석 체크</h2><p class="mut sm" style="margin-top:0">팀을 고른 사람은 출석으로 잡혀요. 오지 않은 사람만 불참으로 바꿔 주세요. 위에서 경기를 고르면 그 경기 명단이 나와요.</p><div id="checks"></div></div>
       <div class="card"><h2>회원 관리</h2><div id="amlist"></div></div>
-      <div class="card"><h2>회원 능력치</h2>
-        <p class="mut sm" style="margin-top:-6px">회원이 스스로 매긴 등급표예요. 본인과 관리자만 볼 수 있어요.</p>
-        <select id="rsel" class="btn" aria-label="회원 선택" style="width:100%"></select>
-        <div id="aradar"></div><div id="asum" class="rsum"></div><div id="acrit"></div>
-      </div>
     </section>
     <section id="v-rate" hidden>
       <div class="card rhead">
@@ -423,7 +419,7 @@ body.adm .top{background:rgba(31,42,36,.94)}
         <p class="mut sm" style="margin:-6px 0 6px">6가지 항목을 스스로 평가해 보세요. <b>A1</b>이 가장 높은 등급이에요 (A1 최고 · A5 기본).</p>
         <div id="radar"></div>
         <div id="rsum" class="rsum"></div>
-        <p class="rnote">*관리자에게는 설정하신 등급표가 보이니 참고해 주세요.</p>
+        <p class="rnote">*내 등급표는 다른 회원에게도 보여요. 이름은 가운데 글자를 0으로 가려서 보여 줘요 (예: 이상도 → 이0도).</p>
       </div>
       <div id="rlist"></div>
       <div id="rdone"></div>
@@ -477,6 +473,11 @@ body.adm .top{background:rgba(31,42,36,.94)}
     <section id="v-members" hidden>
       <div class="card"><h2>회원 명단</h2><div id="mlist"></div>
       <p class="mut sm">새로 들어온 사람은 준회원으로 등록돼요.</p></div>
+      <div class="card"><h2>회원 능력치</h2>
+        <p class="mut sm" style="margin-top:-6px" id="rselnote"></p>
+        <select id="rsel" class="btn" aria-label="회원 선택" style="width:100%"></select>
+        <div id="aradar"></div><div id="asum" class="rsum"></div><div id="acrit"></div>
+      </div>
     </section>
   </main>
 </div>
@@ -520,6 +521,8 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 async function w(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){const c=e&&e.code;toast(c==='invalid_argument'?'저장할 권한이 없어요. 사이트 공유에서 참여(Contributor) 권한을 받아야 해요.':c==='quota_exceeded'?'저장 공간이 가득 찼어요. 관리자에게 알려 주세요.':'저장하지 못했어요. 잠시 후 다시 해 주세요.');return false}}
 const isAdminName=n=>S.admins.includes(norm(n));
 const admin=()=>!!S.me&&isAdminName(S.me.name)&&admOk(S.me.name);
+const maskName=n=>{const a=Array.from(String(n||''));return a.length<2?a.join(''):a.length===2?a[0]+'0':a[0]+'0'.repeat(a.length-2)+a[a.length-1]};
+const dName=(k,n)=>(admin()||(S.me&&k===S.me.key))?n:maskName(n);
 const gradeOf=k=>{const m=S.members[k];if(m&&isAdminName(m.name))return'관리자';return(m&&m.grade)||'준회원'};
 const badge=g=>`<span class="badge g-${esc(g)}">${esc(g)}</span>`;
 const present=e=>!!e&&(e.team==='A'||e.team==='B')&&!e.noShow;
@@ -630,7 +633,7 @@ function rRate(){
     <div class="rtop"><div class="rpic" aria-hidden="true">${s.svg}</div><div><h3>${s.n}</h3><p class="mut sm">${s.d}</p></div></div>
     <div class="rgr">${[5,4,3,2,1].map(i=>`<button class="${g===i?'on':''}" data-act="rate" data-k="${s.k}" data-g="${i}" aria-pressed="${g===i}">A${6-i}</button>`).join('')}</div>
     <p class="rdesc">${g?`<b>A${6-g}</b> · ${s.c[g-1]}`:'<span class="mut">등급을 고르면 기준이 나와요.</span>'}</p>
-    <p class="rnote">*관리자에게는 설정하신 등급표가 보이니 참고해 주세요.</p>
+    <p class="rnote">*내 등급표는 다른 회원에게도 보여요. 이름은 가운데 글자를 0으로 가려서 보여 줘요 (예: 이상도 → 이0도).</p>
     <details class="sm"><summary>등급 기준 모두 보기</summary><ol class="rcrit">${s.c.map((c,i)=>`<li><b>A${5-i}</b> ${c}</li>`).reverse().join('')}</ol></details>
   </div>`}).join('');
 }
@@ -769,21 +772,25 @@ function rHome(){
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-sel]');if(a)S.sel=a.dataset.sel});
 const tok=(e,sp)=>`<div class="tok ${e.team}" data-k="${esc(e.key)}"${sp?` style="left:${+sp.x}%;top:${+sp.y}%"`:''}><b class="${(S.members[e.key]||{}).badge?'bdg':''}">${esc((S.members[e.key]||{}).badge||e.pos||'?')}</b><span>${esc(e.name)}${admin()&&pGrade(e.key)?' · '+pGrade(e.key):''}</span></div>`;
+const tItems=ps=>RS.map(s=>{const vs=ps.map(e=>((S.members[e.key]||{}).rate||{})[s.k]).filter(Boolean);return vs.length?vs.reduce((a,v)=>a+v,0)/vs.length:null});
+function tTable(M,a,b){const ta=tItems(a),tb=tItems(b);if(ta.every(v=>v==null)&&tb.every(v=>v==null))return '';
+  const f=v=>v==null?'–':'A'+(6-v).toFixed(1);const best=(x,y)=>x!=null&&y!=null&&x!==y?(x>y?'A':'B'):'';
+  return `<h3 style="margin:14px 0 6px;font-size:16px">팀 능력치 (항목별 평균)</h3><table class="titems"><thead><tr><th>항목</th><th class="num">${tName(M,'A')}</th><th class="num">${tName(M,'B')}</th></tr></thead><tbody>${RS.map((s,i)=>{const w=best(ta[i],tb[i]);return `<tr><td>${s.n}</td><td class="num">${w==='A'?'<b>'+f(ta[i])+'</b>':f(ta[i])}</td><td class="num">${w==='B'?'<b>'+f(tb[i])+'</b>':f(tb[i])}</td></tr>`}).join('')}</tbody></table><p class="mut sm" style="margin:4px 0 0">A1에 가까울수록 높아요. 더 높은 쪽을 굵게 표시했어요.</p>`}
 function rScore(M){
   const L=M?entriesFor(M.date):[];const a=L.filter(e=>e.team==='A'),b=L.filter(e=>e.team==='B');const sa=teamScore(a),sb=teamScore(b);
   const bar=(t,s,n)=>`<div class="ts ${t}"><div class="tn">${tName(M,t)} <span class="mut sm">${n}명</span></div><div class="tv">${s??'–'}<small>/100</small></div><div class="bar"><i style="width:${s||0}%"></i></div></div>`;
   $('#tscore').innerHTML=M?`<h3 style="margin:14px 0 8px;font-size:16px">팀 종합 점수</h3><div class="tsrow">${bar('A',sa,a.length)}${bar('B',sb,b.length)}</div>
-  <p class="mut sm" style="margin:6px 0 0">${sa!=null&&sb!=null?(Math.abs(sa-sb)<=3?'⚖️ 두 팀 실력이 비슷해요.':`차이 ${Math.abs(sa-sb)}점 · ${sa>sb?tName(M,'A'):tName(M,'B')}이 ${Math.abs(sa-sb)>10?'더':'조금'} 강해요.`):'양 팀에 선수가 있어야 비교할 수 있어요.'}<br>점수: 6개 항목 평균 · A1=100 A2=85 A3=70 A4=55 A5=40 · 평가 안 한 사람은 70점</p>`:'';
+  <p class="mut sm" style="margin:6px 0 0">${sa!=null&&sb!=null?(Math.abs(sa-sb)<=3?'⚖️ 두 팀 실력이 비슷해요.':`차이 ${Math.abs(sa-sb)}점 · ${sa>sb?tName(M,'A'):tName(M,'B')}이 ${Math.abs(sa-sb)>10?'더':'조금'} 강해요.`):'양 팀에 선수가 있어야 비교할 수 있어요.'}<br>점수: 6개 항목 평균 · A1=100 A2=85 A3=70 A4=55 A5=40 · 평가 안 한 사람은 70점</p>${tTable(M,a,b)}`:'';
 }
 function rGroups(M){
-  const ad=admin();if(!ad&&S.pg==='grade')S.pg='pos';S.pg=S.pg||'pos';
-  $('#pgseg').innerHTML=[['pos','포지션별'],...(ad?[['grade','등급별']]:[])].map(([k,l])=>`<button class="${S.pg===k?'on A':''}" data-act="pg" data-g="${k}">${l}</button>`).join('');
+  const ad=admin();S.pg=S.pg||'pos';const gv=S.pg==='grade';
+  $('#pgseg').innerHTML=[['pos','포지션별'],['grade','등급별']].map(([k,l])=>`<button class="${S.pg===k?'on A':''}" data-act="pg" data-g="${k}">${l}</button>`).join('');
   const L=M?entriesFor(M.date).filter(e=>e.team==='A'||e.team==='B'):[];
   if(!L.length){$('#pglist').innerHTML='<span class="mut sm">팀을 고른 사람이 아직 없어요.</span>';return}
   const groups=S.pg==='grade'?[['A1'],['A2'],['A3'],['A4'],['A5'],['미평가']].map(([g])=>[g,L.filter(e=>(pGrade(e.key)||'미평가')===g)])
     :[['GK','골키퍼'],['DF','수비'],['MF','미드필더'],['FW','공격'],['-','포지션 미정']].map(([g,l])=>[l,L.filter(e=>(GRP[e.pos]||'-')===g)]);
-  $('#pglist').innerHTML=groups.filter(([,a])=>a.length).map(([g,a])=>`<div class="pg"><div class="pgh">${g} <span class="mut sm">${a.length}명</span></div>${a.map(e=>`<span class="pchip ${e.team}"><b>${esc(e.pos||'-')}</b>${esc(e.name)}${ad&&pGrade(e.key)?` <i>${pGrade(e.key)}</i>`:''}${ad?`<button class="swap" data-act="swapteam" data-id="${esc(eid(e.date,e.key))}" aria-label="팀 바꾸기">⇄ ${e.team==='A'?'S2':'S1'}</button>`:''}</span>`).join('')}</div>`).join('')
-    +(ad?'<p class="mut sm" style="margin:8px 0 0">⇄ 버튼을 누르면 그 선수의 팀이 바뀌어요 (관리자만).</p>':'<p class="mut sm" style="margin:8px 0 0">개인 등급은 관리자에게만 보여요.</p>');
+  $('#pglist').innerHTML=groups.filter(([,a])=>a.length).map(([g,a])=>`<div class="pg"><div class="pgh">${g} <span class="mut sm">${a.length}명</span></div>${a.map(e=>`<span class="pchip ${e.team}"><b>${esc(e.pos||'-')}</b>${esc(gv?dName(e.key,e.name):e.name)}${ad&&pGrade(e.key)?` <i>${pGrade(e.key)}</i>`:''}${ad?`<button class="swap" data-act="swapteam" data-id="${esc(eid(e.date,e.key))}" aria-label="팀 바꾸기">⇄ ${e.team==='A'?'S2':'S1'}</button>`:''}</span>`).join('')}</div>`).join('')
+    +(ad?'<p class="mut sm" style="margin:8px 0 0">⇄ 버튼을 누르면 그 선수의 팀이 바뀌어요 (관리자만).</p>':(gv?'<p class="mut sm" style="margin:8px 0 0">등급별 보기에서는 다른 회원 이름 가운데 글자를 0으로 가려요.</p>':''));
 }
 function renderBoard(){
   if(route()!=='board')return;
@@ -815,10 +822,10 @@ function autoPlace(){
 }
 
 function rAdminRate(){
-  if(!admin())return;const sel=$('#rsel');
+  const sel=$('#rsel');if(!sel||!S.me)return;$('#rselnote').textContent=admin()?'회원이 스스로 매긴 등급표예요. 관리자에게는 실명으로 보여요.':'회원이 스스로 매긴 등급표예요. 다른 회원 이름은 가운데 글자를 0으로 가려서 보여 줘요.';
   const rows=Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'));
   if(!S.rsel||!S.members[S.rsel])S.rsel=(rows.find(([k,m])=>m.rate&&Object.keys(m.rate).length)||rows[0]||[null])[0];
-  sel.innerHTML=rows.map(([k,m])=>{const n=m.rate?RS.filter(s=>m.rate[s.k]).length:0;return `<option value="${esc(k)}"${k===S.rsel?' selected':''}>${esc(m.name)} ${n?'· '+n+'/6 평가':'· 미평가'}</option>`}).join('');
+  sel.innerHTML=rows.map(([k,m])=>{const n=m.rate?RS.filter(s=>m.rate[s.k]).length:0;return `<option value="${esc(k)}"${k===S.rsel?' selected':''}>${esc(dName(k,m.name))}${k===S.me.key?' (나)':''} ${n?'· '+n+'/6 평가':'· 미평가'}</option>`}).join('');
   const m=S.members[S.rsel];const v=(m&&m.rate)||{};const done=RS.filter(s=>v[s.k]).length;
   $('#aradar').innerHTML=m?radarSvg(v):'';
   const avg=done?RS.reduce((a,s)=>a+(v[s.k]||0),0)/done:0;
@@ -851,8 +858,8 @@ function rAddList(M){
 let orphanDone=false;
 async function cleanOrphans(){if(orphanDone||!admin())return;orphanDone=true;const t=today();
   for(const[id,en]of Object.entries(S.entries))if(en.date>=t&&!S.members[en.key])await w(()=>db.doc('entries/'+id).delete())}
-function rAdmin(M){$('#admwho').textContent=S.me.name+' 님';admMatchR(M);admChecksR(M);memList('#amlist',true);rAdminRate()}
-function rMembers(){memList('#mlist',false)}
+function rAdmin(M){$('#admwho').textContent=S.me.name+' 님';admMatchR(M);admChecksR(M);memList('#amlist',true)}
+function rMembers(){memList('#mlist',false);rAdminRate()}
 function memList(sel,ad){
   const rows=Object.entries(S.members).filter(([,m])=>ad||!m.guest).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'));
   $(sel).innerHTML=rows.length?`<table class="stack"><thead><tr><th>이름</th><th>등급</th><th>출석률</th><th>등록일</th>${ad?'<th>관리</th>':''}</tr></thead><tbody>${rows.map(([k,m])=>{const g=gradeOf(k);const s=stats(k);
