@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261209022548";
+<script>const BUILD="20261209023029";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -358,6 +358,27 @@ body.adm .top{background:rgba(31,42,36,.94)}
 .scbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .scbox .tm{font-weight:800;min-width:4.5em}.scbox .n{font-size:30px;font-weight:800;min-width:1.6ch;text-align:center;font-variant-numeric:tabular-nums}.scbox .btn{min-width:44px;padding:0 10px}
 .rtb{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;background:#e6f3d2;color:#2f5f0a}
+
+/* 휴대폰 하단 메뉴: 떠 있는 어두운 유리 바 */
+@media(max-width:760px){
+  nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:26px;background:rgba(20,29,24,.9);-webkit-backdrop-filter:saturate(1.5) blur(18px);backdrop-filter:saturate(1.5) blur(18px);border:1px solid rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.07);box-shadow:0 14px 34px rgba(8,16,11,.3),inset 0 1px 0 rgba(255,255,255,.06);gap:0}
+  nav a{color:#8e9e95;padding:5px 0 4px;font-size:10.5px;font-weight:600;letter-spacing:-.01em;gap:3px;border-radius:20px}
+  nav a::before,nav a.on::before{display:none!important}
+  nav a .ic{display:grid;place-items:center;width:42px;height:28px;border-radius:14px;filter:none;opacity:1;transform:none;transition:background .25s ease,color .25s ease,box-shadow .25s ease}
+  nav a .ic svg{width:21px;height:21px}
+  nav a.on{color:#fff}
+  nav a.on .ic{background:linear-gradient(135deg,#d3e85a,#8cc63f);color:#14201a;transform:none;box-shadow:0 4px 14px rgba(140,198,63,.38)}
+  nav a:active .ic{transform:scale(.92)}
+  body.adm nav{background:rgba(20,29,24,.92)}body.adm nav a.on{color:#fff}
+  main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(98px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){nav a .ic{transition:none}}
+/* 애니전술 모드 */
+.amode{position:absolute;left:10px;top:10px;z-index:7;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(255,255,255,.92);color:#16201b;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none}
+.amode.rec{background:#d63c3c;color:#fff}.amode.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+#arecmode{width:100%;min-height:52px;font-size:16px}#arecmode.on{background:#d63c3c;border-color:#d63c3c;color:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -390,12 +411,12 @@ body.adm .top{background:rgba(31,42,36,.94)}
       <div class="who"><a href="#admin" id="admlink" class="ghostbtn admbtn" hidden aria-label="관리자 페이지">🔒<span class="admtx"> 관리자</span></a><b id="myname"></b><span id="mygrade"></span><button class="ghostbtn" data-act="logout">나가기</button></div>
     </div>
     <nav>
-      <a href="#home" data-r="home"><span class="ic" aria-hidden="true">🏠</span>홈</a>
-      <a href="#match" data-r="match"><span class="ic" aria-hidden="true">⚽</span>이번 경기</a>
-      <a href="#attend" data-r="attend"><span class="ic" aria-hidden="true">📊</span>출석률</a>
-      <a href="#board" data-r="board"><span class="ic" aria-hidden="true">📋</span>전략판</a>
-      <a href="#anim" data-r="anim"><span class="ic" aria-hidden="true">🎬</span>애니전술</a>
-      <a href="#members" data-r="members"><span class="ic" aria-hidden="true">👥</span>회원</a>
+      <a href="#home" data-r="home"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg></span>홈</a>
+      <a href="#match" data-r="match"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><path d="M12 7.6l3.9 2.8-1.5 4.6H9.6l-1.5-4.6z"/><path d="M12 3.2v4.4M15.9 10.4l4.2-1.3M14.4 15l2.6 3.5M9.6 15 7 18.5M8.1 10.4 3.9 9.1"/></svg></span>이번 경기</a>
+      <a href="#attend" data-r="attend"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 20.5V12M12 20.5V5.5M17.5 20.5v-5.5"/></svg></span>출석률</a>
+      <a href="#board" data-r="board"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 12h16"/><circle cx="12" cy="12" r="2.6"/><path d="M8.5 7.5l2 0M14 16.5l1.8 1.5M15.8 16.5 14 18"/></svg></span>전략판</a>
+      <a href="#anim" data-r="anim"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg></span>애니전술</a>
+      <a href="#members" data-r="members"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.2"/><path d="M3.2 19.5c.8-3.3 3.1-5.2 5.8-5.2s5 1.9 5.8 5.2"/><circle cx="17" cy="9.2" r="2.5"/><path d="M15.8 14.3c2.4.2 4.2 1.9 4.9 5"/></svg></span>회원</a>
     </nav>
   </header>
   <main>
@@ -518,19 +539,20 @@ body.adm .top{background:rgba(31,42,36,.94)}
               <rect x="13.84" y="87" width="40.32" height="16.5"/><rect x="24.84" y="98" width="18.32" height="5.5"/>
               <path d="M26.69 18 A9.15 9.15 0 0 0 41.31 18"/><path d="M26.69 87 A9.15 9.15 0 0 1 41.31 87"/></g>
               <g fill="rgba(255,255,255,.8)"><circle cx="34" cy="52.5" r=".6"/><circle cx="34" cy="12.5" r=".5"/><circle cx="34" cy="92.5" r=".5"/></g></svg>
-            <svg id="alines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="alayer"></div></div>
+            <svg id="alines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="alayer"></div><div class="amode" id="amode"></div></div>
           <div class="aplaybar"><button class="btn pri" id="aplay" data-aact="play">▶ 애니메이션 시작</button><select id="aspeed" class="btn" aria-label="속도"><option value="0.5">느리게</option><option value="1" selected>보통</option><option value="2">빠르게</option></select></div>
         </div>
         <div>
           <div class="card">
             <h2>애니메이션 전술</h2>
-            <p class="mut sm" style="margin-top:-6px">선수나 공을 끌어서 움직이면 점선과 순서 번호(1, 2, 3…)가 남아요. <b>애니메이션 시작</b>을 누르면 그 순서대로 움직여요.</p>
+            <p class="mut sm" style="margin-top:-6px">먼저 선수와 공을 끌어서 시작 위치를 맞추세요. <b>움직임 기록 시작</b>을 누른 뒤 끌면 점선과 순서 번호(1, 2, 3…)가 남고, <b>애니메이션 시작</b>을 누르면 그 순서대로 움직여요.</p>
             <h3 class="ah">포메이션 · 초기 세팅 <span class="fshape" id="ashape"></span></h3>
             <div class="fgrid" id="aforms"></div>
             <div class="lrow2"><button class="btn" data-aact="reset">⟲ 초기 세팅</button><button class="btn" id="aopp" data-aact="opp">상대팀 보이기</button></div>
             <h3 class="ah">유니폼 표시</h3>
             <div class="seg" id="alabel"><button data-aact="label" data-v="pos">포지션</button><button data-aact="label" data-v="num">등번호</button></div>
             <h3 class="ah">움직임 순서</h3>
+            <button class="btn" id="arecmode" data-aact="recmode" style="margin-bottom:8px">⏺ 움직임 기록 시작</button>
             <div class="lrow2"><button class="btn" id="alink" data-aact="link">🔗 다음 동작 동시에</button><button class="btn" id="aundo" data-aact="undo">↶ 한 단계 취소</button></div>
             <button class="btn" id="aclear" data-aact="clear" style="width:100%;margin-top:8px">움직임 모두 지우기</button>
             <p class="mut sm" id="acount"></p>
@@ -1098,15 +1120,15 @@ const APRE=[
  {n:'측면 전환',f:'4-3-3',ball:[30,47],d:'왼쪽에 상대를 모아 놓고 다시 가운데로 돌린 뒤, 반대쪽 넓은 곳에 있는 오른쪽 윙에게 길게 바꿔 줘요. 윙은 안으로 파고들어 슈팅.',
   s:[['h8',14,34],['ball',15,34],['ball',31,47],['h10',88,24],['h4',86,42,1],['ball',87,23],['h10',70,14],['ball',70,14],['ball',50,1.8]]}
 ];
-const AN={form:'4-4-2',label:'pos',opp:false,init:null,steps:[],pos:{},link:false,audio:null,play:0,playing:false,list:[],unsub:null,id:null,byKey:null,sel:''};
+const AN={rec:false,form:'4-4-2',label:'pos',opp:false,init:null,steps:[],pos:{},link:false,audio:null,play:0,playing:false,list:[],unsub:null,id:null,byKey:null,sel:''};
 const aclone=o=>JSON.parse(JSON.stringify(o));
 function anBase(form,opp){const o={};FORM[form].forEach(([p,x,y],i)=>{o['h'+i]={x,y};if(opp)o['o'+i]=p==='GK'?{x:50,y:8}:{x:Math.min(94,100-x+5),y:Math.round((8+(92-y)*.85)*10)/10}});o.ball={x:50,y:50};return o}
 function anMeta(id){if(id==='ball')return{t:'ball'};const i=+id.slice(1);const f=FORM[AN.form][i]||['?'];return{t:id[0]==='h'?'A':'B',pos:f[0],num:(ANUM[AN.form]||[])[i]||i+1}}
 function anRecalc(){AN.pos=aclone(AN.init);for(const st of AN.steps)AN.pos[st.id]={x:st.tx,y:st.ty}}
-function anReset(form,opp){AN.form=form;AN.opp=opp;AN.init=anBase(form,opp);AN.steps=[];AN.id=null;AN.byKey=null;AN.sel='';anRecalc()}
+function anReset(form,opp){AN.rec=false;AN.form=form;AN.opp=opp;AN.init=anBase(form,opp);AN.steps=[];AN.id=null;AN.byKey=null;AN.sel='';anRecalc()}
 function rAnim(){if(!AN.init)anReset('4-4-2',false);anSub();anList();anDraw();anBtns()}
 function anDraw(P,playing){
-  P=P||AN.pos;const L=$('#alayer');if(!L)return;$('#apitch').classList.toggle('aplay',!!playing);
+  P=P||(AN.rec?AN.pos:AN.init);const L=$('#alayer');if(!L)return;$('#apitch').classList.toggle('aplay',!!playing);
   const ids=Object.keys(AN.init);
   let h=ids.map(id=>{const p=P[id];if(!p)return '';const m=anMeta(id);
     return m.t==='ball'?`<div class="atok ball" data-id="ball" style="left:${p.x}%;top:${p.y}%"><i></i></div>`
@@ -1128,7 +1150,8 @@ function anBtns(){
   $('#alabel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===AN.label));
   $('#alink').classList.toggle('on',AN.link);$('#aundo').disabled=!AN.steps.length||AN.playing;$('#aclear').disabled=!AN.steps.length||AN.playing;
   const g=AN.steps.length?AN.steps[AN.steps.length-1].g:0;
-  $('#acount').textContent=AN.steps.length?`지금까지 ${g}단계, 움직임 ${AN.steps.length}개. ${AN.link?'다음에 끄는 것은 '+g+'번과 동시에 움직여요.':'다음에 끄는 것은 '+(g+1)+'번이 돼요.'}`:'아직 움직임이 없어요. 선수나 공을 끌어 보세요.';
+  $('#arecmode').classList.toggle('on',AN.rec);$('#arecmode').textContent=AN.rec?'⏸ 기록 멈추고 배치 조정':'⏺ 움직임 기록 시작';const mo=$('#amode');mo.className='amode'+(AN.rec?' rec':'');mo.textContent=AN.playing?'재생 중':AN.rec?'움직임 기록 중':'배치 조정 중';
+  $('#acount').textContent=!AN.rec?'지금은 배치 조정 중이에요. 선수와 공을 끌어서 시작 위치를 맞춘 뒤 위의 기록 시작 버튼을 누르세요.'+(AN.steps.length?` (기록된 움직임 ${AN.steps.length}개)`:''):AN.steps.length?`지금까지 ${g}단계, 움직임 ${AN.steps.length}개. ${AN.link?'다음에 끄는 것은 '+g+'번과 동시에 움직여요.':'다음에 끄는 것은 '+(g+1)+'번이 돼요.'}`:'아직 움직임이 없어요. 선수나 공을 끌어 보세요.';
   $('#aplay').textContent=AN.playing?'⏹ 멈추기':'▶ 애니메이션 시작';
   $('#arec').textContent=arec?'⏹ 녹음 멈추기':(AN.audio?'🎙 다시 녹음하기':'🎙 설명 녹음하기');$('#arec').classList.toggle('arec-on',!!arec);
   const pl=$('#aplayer');if(AN.audio){if(pl.dataset.src!==String(AN.audio.length)+AN.audio.slice(-20)){pl.src=AN.audio;pl.dataset.src=String(AN.audio.length)+AN.audio.slice(-20)}pl.hidden=false;$('#aaudrow').hidden=false}else{pl.hidden=true;$('#aaudrow').hidden=true;pl.removeAttribute('src');pl.dataset.src=''}
@@ -1146,7 +1169,7 @@ function anLoad(v){
   if(v[0]==='p'){const p=APRE[+v.slice(1)];if(!p)return;anReset(p.f,!!p.opp);AN.sel=v;for(const[id,x,y]of p.init||[])AN.init[id]={x,y};AN.init.ball={x:p.ball[0],y:p.ball[1]};
     let g=0;const cur=aclone(AN.init);for(const[id,x,y,l]of p.s){if(!l||!g)g++;AN.steps.push({id,fx:cur[id].x,fy:cur[id].y,tx:x,ty:y,g});cur[id]={x,y}}
     AN.audio=null;$('#atitle').value=p.n;$('#adesc').textContent=p.d}
-  else if(v[0]==='s'){const t=AN.list.find(x=>x.id===v.slice(1));if(!t)return;AN.form=FORM[t.form]?t.form:'4-4-2';AN.opp=!!t.opp;AN.label=t.label==='num'?'num':'pos';AN.init=aclone(t.init||anBase(AN.form,AN.opp));AN.steps=aclone(t.steps||[]);AN.audio=t.audio||null;AN.id=t.id;AN.byKey=t.byKey||null;$('#atitle').value=t.title||'';$('#adesc').textContent=`${t.by||''} 님이 만든 전술이에요.${t.audio?' 음성 설명이 있어요.':''}`}
+  else if(v[0]==='s'){const t=AN.list.find(x=>x.id===v.slice(1));if(!t)return;AN.form=FORM[t.form]?t.form:'4-4-2';AN.opp=!!t.opp;AN.label=t.label==='num'?'num':'pos';AN.init=aclone(t.init||anBase(AN.form,AN.opp));AN.steps=aclone(t.steps||[]);AN.audio=t.audio||null;AN.rec=false;AN.id=t.id;AN.byKey=t.byKey||null;$('#atitle').value=t.title||'';$('#adesc').textContent=`${t.by||''} 님이 만든 전술이에요.${t.audio?' 음성 설명이 있어요.':''}`}
   anRecalc();anDraw();anBtns();
 }
 const asleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1197,6 +1220,7 @@ document.addEventListener('click',async e=>{
   else if(a==='opp'){const opp=!AN.opp;AN.opp=opp;const base=anBase(AN.form,true);if(opp){for(const k in base)if(k[0]==='o')AN.init[k]=base[k]}else{for(const k of Object.keys(AN.init))if(k[0]==='o')delete AN.init[k];AN.steps=AN.steps.filter(x=>x.id[0]!=='o')}anRecalc()}
   else if(a==='label'){AN.label=b.dataset.v}
   else if(a==='link'){AN.link=!AN.link}
+  else if(a==='recmode'){AN.rec=!AN.rec;if(AN.rec)toast('이제 끄는 움직임이 순서대로 기록돼요.')}
   else if(a==='undo'){AN.steps.pop();anRecalc()}
   else if(a==='clear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 모두 지워요';setTimeout(()=>{delete b.dataset.sure;b.textContent='움직임 모두 지우기'},3000);return}delete b.dataset.sure;b.textContent='움직임 모두 지우기';AN.steps=[];anRecalc()}
   else if(a==='delaud'){AN.audio=null}
@@ -1208,11 +1232,12 @@ document.addEventListener('change',e=>{if(e.target.id==='alist'&&e.target.value)
 let adrag=null;
 const apt=(cx,cy,r)=>({x:Math.round(Math.min(98,Math.max(2,(cx-r.left)/r.width*100))*10)/10,y:Math.round(Math.min(98.5,Math.max(1.5,(cy-r.top)/r.height*100))*10)/10});
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('#alayer .atok');if(!t)return;e.preventDefault();if(AN.playing){anStop();anDraw();anBtns();return}
-  const id=t.dataset.id;adrag={id,el:t,r:$('#apitch').getBoundingClientRect(),from:Object.assign({},AN.pos[id]),to:null};t.classList.add('drag');document.body.classList.add('dragging')});
+  const id=t.dataset.id;adrag={id,el:t,r:$('#apitch').getBoundingClientRect(),from:Object.assign({},(AN.rec?AN.pos:AN.init)[id]),to:null};t.classList.add('drag');document.body.classList.add('dragging')});
 window.addEventListener('pointermove',e=>{if(!adrag)return;e.preventDefault();const p=apt(e.clientX,e.clientY,adrag.r);adrag.to=p;adrag.el.style.left=p.x+'%';adrag.el.style.top=p.y+'%'},{passive:false});
 document.addEventListener('touchmove',e=>{if(adrag)e.preventDefault()},{passive:false});
 const aEnd=cancel=>{if(!adrag)return;const d=adrag;adrag=null;d.el.classList.remove('drag');document.body.classList.remove('dragging');
-  if(!cancel&&d.to&&Math.hypot((d.to.x-d.from.x)*.68,(d.to.y-d.from.y)*1.05)>1.5){const last=AN.steps[AN.steps.length-1];const g=last?(AN.link?last.g:last.g+1):1;
+  if(!cancel&&d.to&&!AN.rec){AN.init[d.id]=d.to;const f=AN.steps.find(x=>x.id===d.id);if(f){f.fx=d.to.x;f.fy=d.to.y}anRecalc()}
+  else if(!cancel&&d.to&&Math.hypot((d.to.x-d.from.x)*.68,(d.to.y-d.from.y)*1.05)>1.5){const last=AN.steps[AN.steps.length-1];const g=last?(AN.link?last.g:last.g+1):1;
     AN.steps.push({id:d.id,fx:d.from.x,fy:d.from.y,tx:d.to.x,ty:d.to.y,g});AN.pos[d.id]=d.to}
   anDraw();anBtns()};
 window.addEventListener('pointerup',()=>aEnd(false));
