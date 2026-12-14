@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261214075944";
+<script>const BUILD="20261214080447";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -369,6 +369,11 @@ body.adm .top{background:rgba(31,42,36,.94)}
 .wks{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wkl{list-style:none;margin:10px 0 0;padding:0}.wkl li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .wkl .tm{flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px}.wkl .tm.A{background:#f8b8a0;color:#7a2e16}.wkl .tm.B{background:#a9cbf2;color:#173d66}
+.wktab{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.wktab button{min-height:38px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--mut)}.wktab button span{font-weight:600;font-size:12px}
+.wktab button.A.on{background:#fdeee8;border-color:#f8b8a0;color:#7a2e16}.wktab button.B.on{background:#ebf3fd;border-color:#a9cbf2;color:#173d66}
+.wkl li{flex-direction:column;align-items:stretch}.wkl li .row{display:flex;align-items:center;gap:8px}.wkl li.tap{cursor:pointer}.wkl .cv{flex:none;font-size:10px;color:var(--mut)}
+.why{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:#f6f7f4;font-size:13px}.why .wl{display:flex;justify-content:space-between;padding:3px 0}.why .pos b{color:#3f8a0c}.why .neg b{color:#c0463d}.why .adj b{color:#b8621a}
+.why .sum{border-top:1px dashed #d5dad3;margin-top:3px;padding-top:6px}.why .tot{font-weight:800}.why .tot b{color:var(--grass);font-size:15px}
 .wkl .nm{font-weight:700}.wkl .me{font-size:11px;color:var(--grass);font-weight:800}.wkl .tg{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .wkl .v{margin-left:auto;flex:none;font-weight:800;font-variant-numeric:tabular-nums;min-width:2.6ch;text-align:right}.wkl .v.no{color:var(--mut);font-weight:600;font-size:12px}
 .rtags button.sel{background:#e6f3d2;border-color:#7fb85a}.rtags button.neg.sel{background:#fde3e3;border-color:#d2645c}
@@ -1344,10 +1349,16 @@ function rWeek(){
   <div class="wkhd"><select id="wksel" class="btn" aria-label="주차 선택">${ms.map(x=>`<option value="${esc(x.date)}"${x.date===M.date?' selected':''}>${esc(wkLabel(x.date))}</option>`).join('')}</select><button class="btn pri" data-wk="go">보기</button></div>
   <div class="wkres ${present(mine)&&hasR?'my'+wl(mine.team):''}">${tb('A')}<div class="wks">${hasR?`${+R.a} : ${+R.b}`:'<span class="mut sm">스코어 미기록</span>'}</div>${tb('B')}</div>${admin()?`<div style="text-align:center;margin-top:8px"><a class="btn sm" href="#admin" data-scsel="${esc(M.date)}">이 경기 스코어 ${hasR?'고치기':'입력'}</a></div>`:''}
   <div class="mut sm" style="text-align:center;margin-top:6px">${esc(fmt(M.date))} · ${L.length}명 참여${vs.length?` · 평균 평점 <b style="color:var(--ink)">${(vs.reduce((a,v)=>a+v,0)/vs.length).toFixed(1)}</b>`:''}${present(mine)&&hasR?` · 나는 <b style="color:var(--ink)">${tName(M,mine.team)} ${{w:'승리',d:'무승부',l:'패배'}[wl(mine.team)]}</b>`:''}</div>
-  <ul class="wkl">${L.map(e=>{const me=e.key===S.me.key,t=e.rt&&e.rt.v?e.rt:null;return `<li><span class="tm ${e.team}">${tName(M,e.team).replace(' TEAM','')}</span><span class="nm">${esc(maskName(e.name))}</span>${me?'<span class="me">나</span>':''}<span class="tg">${t?(t.tags||[]).map(k=>(RTAG.find(r=>r[0]===k)||[,''])[1].split(' ')[0]).join(''):''}</span>${t?`<span class="v">${(+t.v).toFixed(1)}</span>`:'<span class="v no">미입력</span>'}</li>`}).join('')}</ul>
+  ${(()=>{const tm=S.wkTeam&&S.wkTeam.d===M.date?S.wkTeam.t:(present(mine)?mine.team:'A');const LT=L.filter(e=>e.team===tm);
+  const nl=l=>l.split(' ').slice(1).join(' ');
+  return `<div class="wktab">${['A','B'].map(t=>`<button class="${t}${t===tm?' on':''}" data-wkt="${t}">${tName(M,t)} <span>${L.filter(e=>e.team===t).length}명</span></button>`).join('')}</div>
+  <ul class="wkl">${LT.length?LT.map(e=>{const me=e.key===S.me.key,t=e.rt&&e.rt.v?e.rt:null,id=eid(e.date,e.key),op=S.wkOpen===id&&t;const tg=t?(t.tags||[]).map(k=>RTAG.find(r=>r[0]===k)).filter(Boolean):[];const sug=t?rtSuggest(t.tags||[]):0;
+    return `<li class="${t?'tap':''}${op?' op':''}" ${t?`data-wkp="${esc(id)}"`:''}><div class="row"><span class="nm">${esc(maskName(e.name))}</span>${me?'<span class="me">나</span>':''}<span class="tg">${t?(tg.length?`근거 ${tg.length}개`:'근거 없음'):''}</span>${t?`<span class="v">${(+t.v).toFixed(1)}</span><span class="cv">${op?'▲':'▼'}</span>`:'<span class="v no">미입력</span>'}</div>
+    ${op?`<div class="why"><div class="wl"><span>기본 점수</span><b>6.0</b></div>${tg.map(r=>`<div class="wl ${r[2]<0?'neg':'pos'}"><span>${esc(nl(r[1]))}</span><b>${r[2]>0?'+':''}${r[2].toFixed(1)}</b></div>`).join('')}<div class="wl sum"><span>근거로 계산한 점수</span><b>${sug.toFixed(1)}</b></div>${Math.abs(sug-(+t.v))>=0.25?`<div class="wl adj"><span>본인이 직접 조절</span><b>${(+t.v-sug)>0?'+':''}${(+t.v-sug).toFixed(1)}</b></div>`:''}<div class="wl tot"><span>최종 평점</span><b>${(+t.v).toFixed(1)}</b></div></div>`:''}</li>`}).join(''):'<li class="mut sm">이 팀 참여자가 없어요.</li>'}</ul>`})()}
   <p class="mut sm" style="margin:8px 0 0">평점은 각자 스스로 매긴 점수예요.</p>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pastsel]');if(b){S.scSel=b.dataset.pastsel;render()}const c=e.target.closest('[data-scsel]');if(c)S.scSel=c.dataset.scsel});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wkt]');if(t){S.wkTeam={d:S.wkSel,t:t.dataset.wkt};S.wkOpen=null;return rWeek()}const p=e.target.closest('[data-wkp]');if(p){S.wkOpen=S.wkOpen===p.dataset.wkp?null:p.dataset.wkp;return rWeek()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-wk="go"]')){const v=$('#wksel');if(v){S.wkSel=v.value;rWeek()}}});
 function rMyRt(){
   rWeek();
