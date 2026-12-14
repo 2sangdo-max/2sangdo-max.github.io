@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261214061117";
+<script>const BUILD="20261214075232";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -374,6 +374,7 @@ body.adm .top{background:rgba(31,42,36,.94)}
 .rstep{display:flex;align-items:center;gap:12px;margin:8px 0}.rstep .v{font-size:40px;font-weight:800;min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--grass)}.rstep .btn{min-width:52px;font-size:22px}
 .scbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .scbox .tm{font-weight:800;min-width:4.5em}.scbox .n{font-size:30px;font-weight:800;min-width:1.6ch;text-align:center;font-variant-numeric:tabular-nums}.scbox .btn{min-width:44px;padding:0 10px}
+.pastsc{display:flex;flex-direction:column;gap:4px;margin-top:4px}.pastsc>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pastsc button{min-height:34px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--ink)}.pastsc button.no b{color:#c0463d}.pastsc button.on{background:#e6f3d2;border-color:#7fb85a}
 .rtb{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;background:#e6f3d2;color:#2f5f0a}
 
 /* 휴대폰 하단 메뉴: 떠 있는 어두운 유리 바 */
@@ -835,7 +836,9 @@ function admMatchR(M){
   {
     const opts=Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')).map(([k,m])=>`<option value="${esc(k)}">${esc(m.name)}</option>`).join('');
     const R=M.result;const scb=t=>`<div style="display:flex;align-items:center;gap:6px"><span class="tm">${tName(M,t)}</span><button class="btn" data-ract="sc" data-t="${t}" data-d="-1" aria-label="빼기">−</button><span class="n">${R?(t==='A'?R.a:R.b):'-'}</span><button class="btn" data-ract="sc" data-t="${t}" data-d="1" aria-label="더하기">+</button></div>`;
-    const resBox=`<div class="scbox"><b style="width:100%">경기 결과 (스코어)</b>${scb('A')}${scb('B')}<span class="mut sm" style="width:100%">${R?(R.a>R.b?tName(M,'A')+' 승리':R.a<R.b?tName(M,'B')+' 승리':'무승부')+' · 누르는 즉시 저장되고 회원 승률에 반영돼요.':'+ 버튼을 누르면 결과 기록이 시작돼요. 0:0 무승부라면 아래 버튼을 눌러 주세요.'}</span>${R?'<button class="btn warn sm" data-ract="scclear">결과 지우기</button>':'<button class="btn sm" data-ract="sc00">0:0으로 기록</button>'}</div>`;
+    const past=S.matches.filter(mEnded).slice().reverse().slice(0,10);
+    const pastBox=past.length?`<div class="pastsc"><b class="sm">지난 경기 스코어 입력</b><span class="mut sm">눌러서 고른 뒤 아래에서 입력하세요</span><div>${past.map(x=>{const r=x.result,has=r&&r.a!=null&&r.b!=null;return `<button class="${x.date===M.date?'on':''}${has?'':' no'}" data-pastsel="${esc(x.date)}">${esc(x.date.slice(5).replace('-','.'))} <b>${has?`${+r.a}:${+r.b}`:'미입력'}</b></button>`}).join('')}</div></div>`:'';
+    const resBox=pastBox+`<div class="scbox"><b style="width:100%">경기 결과 (스코어) · ${esc(fmt(M.date))}</b>${scb('A')}${scb('B')}<span class="mut sm" style="width:100%">${R?(R.a>R.b?tName(M,'A')+' 승리':R.a<R.b?tName(M,'B')+' 승리':'무승부')+' · 누르는 즉시 저장되고 회원 승률에 반영돼요.':'+ 버튼을 누르면 결과 기록이 시작돼요. 0:0 무승부라면 아래 버튼을 눌러 주세요.'}</span>${R?'<button class="btn warn sm" data-ract="scclear">결과 지우기</button>':'<button class="btn sm" data-ract="sc00">0:0으로 기록</button>'}</div>`;
     $('#admMatch').innerHTML=resBox+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn" data-act="close">${M.closed?'팀 선택 다시 열기':'팀 선택 마감하기'}</button>
       <button class="btn warn" data-act="delmatch">이 경기 삭제</button></div>
@@ -1326,11 +1329,12 @@ function rWeek(){
   const tb=t=>`<div class="wkt ${t}"><span class="tn">${tName(M,t)}</span>${hasR?`<span class="rr ${wl(t)}">${{w:'승',d:'무',l:'패'}[wl(t)]}</span>`:''}</div>`;
   el.innerHTML=`<div class="mut sm">주차별 선수 평점</div>
   <div class="wkhd"><select id="wksel" class="btn" aria-label="주차 선택">${ms.map(x=>`<option value="${esc(x.date)}"${x.date===M.date?' selected':''}>${esc(wkLabel(x.date))}</option>`).join('')}</select><button class="btn pri" data-wk="go">보기</button></div>
-  <div class="wkres">${tb('A')}<div class="wks">${hasR?`${+R.a} : ${+R.b}`:'<span class="mut sm">스코어 미기록</span>'}</div>${tb('B')}</div>
+  <div class="wkres">${tb('A')}<div class="wks">${hasR?`${+R.a} : ${+R.b}`:'<span class="mut sm">스코어 미기록</span>'}</div>${tb('B')}</div>${admin()?`<div style="text-align:center;margin-top:8px"><a class="btn sm" href="#admin" data-sel="${esc(M.date)}">✏️ 이 경기 스코어 ${hasR?'고치기':'입력'}</a></div>`:''}
   <div class="mut sm" style="text-align:center;margin-top:6px">${esc(fmt(M.date))} · ${L.length}명 참여${vs.length?` · 평균 평점 <b style="color:var(--ink)">${(vs.reduce((a,v)=>a+v,0)/vs.length).toFixed(1)}</b>`:''}${present(mine)&&hasR?` · 나는 <b style="color:var(--ink)">${tName(M,mine.team)} ${{w:'승리',d:'무승부',l:'패배'}[wl(mine.team)]}</b>`:''}</div>
   <ul class="wkl">${L.map(e=>{const me=e.key===S.me.key,t=e.rt&&e.rt.v?e.rt:null;return `<li><span class="tm ${e.team}">${tName(M,e.team).replace(' TEAM','')}</span><span class="nm">${esc(maskName(e.name))}</span>${me?'<span class="me">나</span>':''}<span class="tg">${t?(t.tags||[]).map(k=>(RTAG.find(r=>r[0]===k)||[,''])[1].split(' ')[0]).join(''):''}</span>${t?`<span class="v">${(+t.v).toFixed(1)}</span>`:'<span class="v no">미입력</span>'}</li>`}).join('')}</ul>
   <p class="mut sm" style="margin:8px 0 0">평점은 각자 스스로 매긴 점수예요.</p>`;
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pastsel]');if(b){S.sel=b.dataset.pastsel;render()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-wk="go"]')){const v=$('#wksel');if(v){S.wkSel=v.value;rWeek()}}});
 function rMyRt(){
   rWeek();
