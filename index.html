@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261214075232";
+<script>const BUILD="20261214075416";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -365,6 +365,7 @@ body.adm .top{background:rgba(31,42,36,.94)}
 .wkhd{display:flex;align-items:center;gap:8px;margin-top:8px}.wkhd select{flex:1;min-width:0;min-height:40px;font-size:14px}.wkhd .btn{flex:none}
 .wkres{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:12px;border-radius:14px;background:#f6f7f4}
 .wkt{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}.wkt .tn{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}.wkt.A .tn{background:#f8b8a0;color:#7a2e16}.wkt.B .tn{background:#a9cbf2;color:#173d66}
+.wkres.myw{background:#e9f5dc;box-shadow:inset 0 0 0 1.5px #a9d483}.wkres.myl{background:#fcebea;box-shadow:inset 0 0 0 1.5px #eab1ab}.wkres.myd{background:#eef0ee}
 .wks{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wkl{list-style:none;margin:10px 0 0;padding:0}.wkl li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .wkl .tm{flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px}.wkl .tm.A{background:#f8b8a0;color:#7a2e16}.wkl .tm.B{background:#a9cbf2;color:#173d66}
@@ -373,7 +374,12 @@ body.adm .top{background:rgba(31,42,36,.94)}
 .rtags button.sel{background:#e6f3d2;border-color:#7fb85a}.rtags button.neg.sel{background:#fde3e3;border-color:#d2645c}
 .rstep{display:flex;align-items:center;gap:12px;margin:8px 0}.rstep .v{font-size:40px;font-weight:800;min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--grass)}.rstep .btn{min-width:52px;font-size:22px}
 .scbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
-.scbox .tm{font-weight:800;min-width:4.5em}.scbox .n{font-size:30px;font-weight:800;min-width:1.6ch;text-align:center;font-variant-numeric:tabular-nums}.scbox .btn{min-width:44px;padding:0 10px}
+.scbox .n{font-size:30px;font-weight:800;min-width:1.6ch;text-align:center;font-variant-numeric:tabular-nums}.scbox .btn{min-width:44px;padding:0 10px}
+.scrow{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1.5px solid transparent}.scrow.A{background:#fdeee8}.scrow.B{background:#ebf3fd}.scrow.w{border-color:#7fb85a}.scrow.w .n{color:#3f8a0c}.scrow.l .n{color:#b9534b}
+.scrow .tm{font-weight:800;min-width:5.2em;font-size:14px}.scrow.A .tm{color:#7a2e16}.scrow.B .tm{color:#173d66}.scrow .rr{margin-left:auto}
+.scst{width:100%;font-size:13px;color:var(--mut)}.scst.warn{color:#b8621a;font-weight:700}.scst.ok{color:#3f8a0c;font-weight:700}
+.scbtn{width:100%;display:flex;gap:8px;flex-wrap:wrap}.scbtn .btn.pri{flex:1}.scbtn .btn.on{background:#e6f3d2;border-color:#7fb85a}
+.scros{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.scros>div{padding:10px;border-radius:12px;font-size:14px;display:flex;flex-direction:column;gap:3px}.scros .A{background:#fdeee8}.scros .B{background:#ebf3fd}.scros .A b{color:#7a2e16}.scros .B b{color:#173d66}
 .pastsc{display:flex;flex-direction:column;gap:4px;margin-top:4px}.pastsc>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pastsc button{min-height:34px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--ink)}.pastsc button.no b{color:#c0463d}.pastsc button.on{background:#e6f3d2;border-color:#7fb85a}
 .rtb{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;background:#e6f3d2;color:#2f5f0a}
 
@@ -835,10 +841,14 @@ function admMatchR(M){
   $('#admRoster').innerHTML=['A','B','X'].map(t=>{const ps=list.filter(e=>e.team===t);return `<div style="margin-bottom:10px"><b>${tName(M,t)}</b> <span class="mut sm">${ps.length}명</span>${ps.length?`<ul class="roster">${ps.map(e=>`<li><span class="pc">${esc(e.pos||'-')}</span><span class="nm">${esc(e.name)}${e.rt&&e.rt.v?`<span class="rtb">평점 ${(+e.rt.v).toFixed(1)}</span>`:''}</span><button class="x" data-act="unentry" data-id="${esc(eid(e.date,e.key))}" aria-label="빼기">×</button></li>`).join('')}</ul>`:''}</div>`}).join('');
   {
     const opts=Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')).map(([k,m])=>`<option value="${esc(k)}">${esc(m.name)}</option>`).join('');
-    const R=M.result;const scb=t=>`<div style="display:flex;align-items:center;gap:6px"><span class="tm">${tName(M,t)}</span><button class="btn" data-ract="sc" data-t="${t}" data-d="-1" aria-label="빼기">−</button><span class="n">${R?(t==='A'?R.a:R.b):'-'}</span><button class="btn" data-ract="sc" data-t="${t}" data-d="1" aria-label="더하기">+</button></div>`;
     const past=S.matches.filter(mEnded).slice().reverse().slice(0,10);
     const pastBox=past.length?`<div class="pastsc"><b class="sm">지난 경기 스코어 입력</b><span class="mut sm">눌러서 고른 뒤 아래에서 입력하세요</span><div>${past.map(x=>{const r=x.result,has=r&&r.a!=null&&r.b!=null;return `<button class="${x.date===M.date?'on':''}${has?'':' no'}" data-pastsel="${esc(x.date)}">${esc(x.date.slice(5).replace('-','.'))} <b>${has?`${+r.a}:${+r.b}`:'미입력'}</b></button>`}).join('')}</div></div>`:'';
-    const resBox=pastBox+`<div class="scbox"><b style="width:100%">경기 결과 (스코어) · ${esc(fmt(M.date))}</b>${scb('A')}${scb('B')}<span class="mut sm" style="width:100%">${R?(R.a>R.b?tName(M,'A')+' 승리':R.a<R.b?tName(M,'B')+' 승리':'무승부')+' · 누르는 즉시 저장되고 회원 승률에 반영돼요.':'+ 버튼을 누르면 결과 기록이 시작돼요. 0:0 무승부라면 아래 버튼을 눌러 주세요.'}</span>${R?'<button class="btn warn sm" data-ract="scclear">결과 지우기</button>':'<button class="btn sm" data-ract="sc00">0:0으로 기록</button>'}</div>`;
+    const R=M.result,hasR=R&&R.a!=null&&R.b!=null;let SD=S.scD;if(!SD||SD.date!==M.date)SD=S.scD={date:M.date,a:hasR?+R.a:0,b:hasR?+R.b:0,dirty:false};
+    const res=t=>{const my=t==='A'?SD.a:SD.b,op=t==='A'?SD.b:SD.a;return my>op?'w':my<op?'l':'d'};
+    const scb=t=>`<div class="scrow ${t} ${res(t)}"><span class="tm">${tName(M,t)}</span><button class="btn" data-ract="sc" data-t="${t}" data-d="-1" aria-label="빼기">−</button><span class="n">${t==='A'?SD.a:SD.b}</span><button class="btn" data-ract="sc" data-t="${t}" data-d="1" aria-label="더하기">+</button><span class="rr ${res(t)}">${{w:'승',d:'무',l:'패'}[res(t)]}</span></div>`;
+    const st=SD.dirty?'<span class="scst warn">저장 안 됨 · 저장 버튼을 눌러야 반영돼요</span>':hasR?'<span class="scst ok">✓ 저장됨 · 회원 승률과 홈 화면에 반영돼요</span>':'<span class="scst">아직 기록이 없어요 · 점수를 맞추고 저장하세요</span>';
+    const ros=S.scRos?`<div class="scros">${['A','B'].map(t=>{const ps=list.filter(e=>e.team===t&&!e.noShow);return `<div class="${t}"><b>${tName(M,t)} <span class="sm">${ps.length}명</span></b>${ps.length?ps.map(e=>`<div>${esc(e.name)}${e.pos?` <span class="mut sm">${esc(e.pos)}</span>`:''}</div>`).join(''):'<div class="mut sm">없음</div>'}</div>`}).join('')}</div>`:'';
+    const resBox=pastBox+`<div class="scbox"><b style="width:100%">경기 결과 (스코어) · ${esc(fmt(M.date))}</b>${scb('A')}${scb('B')}${st}<div class="scbtn"><button class="btn pri" data-ract="scsave">💾 저장</button><button class="btn${S.scRos?' on':''}" data-ract="scros">👥 팀 명단 ${S.scRos?'닫기':'보기'}</button>${hasR?'<button class="btn warn sm" data-ract="scclear">결과 지우기</button>':''}</div>${ros}</div>`;
     $('#admMatch').innerHTML=resBox+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn" data-act="close">${M.closed?'팀 선택 다시 열기':'팀 선택 마감하기'}</button>
       <button class="btn warn" data-act="delmatch">이 경기 삭제</button></div>
@@ -1329,7 +1339,7 @@ function rWeek(){
   const tb=t=>`<div class="wkt ${t}"><span class="tn">${tName(M,t)}</span>${hasR?`<span class="rr ${wl(t)}">${{w:'승',d:'무',l:'패'}[wl(t)]}</span>`:''}</div>`;
   el.innerHTML=`<div class="mut sm">주차별 선수 평점</div>
   <div class="wkhd"><select id="wksel" class="btn" aria-label="주차 선택">${ms.map(x=>`<option value="${esc(x.date)}"${x.date===M.date?' selected':''}>${esc(wkLabel(x.date))}</option>`).join('')}</select><button class="btn pri" data-wk="go">보기</button></div>
-  <div class="wkres">${tb('A')}<div class="wks">${hasR?`${+R.a} : ${+R.b}`:'<span class="mut sm">스코어 미기록</span>'}</div>${tb('B')}</div>${admin()?`<div style="text-align:center;margin-top:8px"><a class="btn sm" href="#admin" data-sel="${esc(M.date)}">✏️ 이 경기 스코어 ${hasR?'고치기':'입력'}</a></div>`:''}
+  <div class="wkres ${present(mine)&&hasR?'my'+wl(mine.team):''}">${tb('A')}<div class="wks">${hasR?`${+R.a} : ${+R.b}`:'<span class="mut sm">스코어 미기록</span>'}</div>${tb('B')}</div>${admin()?`<div style="text-align:center;margin-top:8px"><a class="btn sm" href="#admin" data-sel="${esc(M.date)}">✏️ 이 경기 스코어 ${hasR?'고치기':'입력'}</a></div>`:''}
   <div class="mut sm" style="text-align:center;margin-top:6px">${esc(fmt(M.date))} · ${L.length}명 참여${vs.length?` · 평균 평점 <b style="color:var(--ink)">${(vs.reduce((a,v)=>a+v,0)/vs.length).toFixed(1)}</b>`:''}${present(mine)&&hasR?` · 나는 <b style="color:var(--ink)">${tName(M,mine.team)} ${{w:'승리',d:'무승부',l:'패배'}[wl(mine.team)]}</b>`:''}</div>
   <ul class="wkl">${L.map(e=>{const me=e.key===S.me.key,t=e.rt&&e.rt.v?e.rt:null;return `<li><span class="tm ${e.team}">${tName(M,e.team).replace(' TEAM','')}</span><span class="nm">${esc(maskName(e.name))}</span>${me?'<span class="me">나</span>':''}<span class="tg">${t?(t.tags||[]).map(k=>(RTAG.find(r=>r[0]===k)||[,''])[1].split(' ')[0]).join(''):''}</span>${t?`<span class="v">${(+t.v).toFixed(1)}</span>`:'<span class="v no">미입력</span>'}</li>`}).join('')}</ul>
   <p class="mut sm" style="margin:8px 0 0">평점은 각자 스스로 매긴 점수예요.</p>`;
@@ -1352,10 +1362,12 @@ function rMyRt(){
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-ract]');if(!b||!S.me)return;const a=b.dataset.ract;
-  if(['sc','sc00','scclear'].includes(a)){if(!admin())return;const M=curMatch();if(!M)return;
-    if(a==='scclear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 지워요';return}return w(()=>db.doc('matches/'+M.date).update({result:null}),'결과를 지웠어요.')}
-    const R=M.result?{a:+M.result.a||0,b:+M.result.b||0}:{a:0,b:0};if(a==='sc'){const k=b.dataset.t==='A'?'a':'b';R[k]=Math.max(0,R[k]+(+b.dataset.d))}
-    M.result=R;admMatchR(M);return w(()=>db.doc('matches/'+M.date).update({result:{a:R.a,b:R.b,at:Date.now(),by:S.me.name}}))}
+  if(['sc','scsave','scros','scclear'].includes(a)){if(!admin())return;const M=curMatch();if(!M)return;
+    if(a==='scclear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 지워요';return}S.scD=null;return w(()=>db.doc('matches/'+M.date).update({result:null}),'결과를 지웠어요.')}
+    if(a==='scros'){S.scRos=!S.scRos;return admMatchR(M)}
+    const SD=S.scD;if(!SD||SD.date!==M.date)return;
+    if(a==='sc'){const k=b.dataset.t==='A'?'a':'b';SD[k]=Math.max(0,SD[k]+(+b.dataset.d));SD.dirty=true;return admMatchR(M)}
+    const ok=await w(()=>db.doc('matches/'+M.date).update({result:{a:SD.a,b:SD.b,at:Date.now(),by:S.me.name}}),'스코어를 저장했어요.');if(ok){SD.dirty=false;M.result={a:SD.a,b:SD.b};admMatchR(M)}return}
   const D=S.rtD;if(!D)return;
   if(a==='open'){D.open=true}
   else if(a==='cancel'){D.open=false}
