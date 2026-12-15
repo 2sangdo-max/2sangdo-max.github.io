@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261214080447";
+<script>const BUILD="20261215030426";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -103,6 +103,19 @@ main{max-width:1180px;margin:0 auto;padding:20px max(5vw,16px) 60px}
 .chip b{margin-right:6px}
 .chip.sel{background:var(--grass);border-color:var(--grass);color:#fff}
 .chip:disabled{opacity:.4;cursor:default}
+.prk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.prk button{min-height:58px;border-radius:14px;border:1px solid rgba(22,32,27,.1);background:#fff;display:grid;place-items:center;align-content:center;gap:2px;padding:6px 4px;font-family:inherit;color:var(--ink);transition:all .18s ease}
+.prk button small{font-size:11px;font-weight:600;color:#8a948e}
+.prk button b{font-size:15px;font-weight:800}
+.prk button.on{border-color:#5f9e35;box-shadow:0 0 0 2px rgba(95,158,53,.18)}
+.prk button.on small{color:#3f8a0c}
+.prk button:disabled{opacity:.5}
+.chip.allp{font-weight:700}
+.chip .rk{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;border-radius:9px;background:#eef3e8;color:#3f8a0c;font-size:11px;font-weight:800}
+.chip.sel .rk{background:rgba(255,255,255,.28);color:#fff}
+.prfs{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle;flex-wrap:wrap}
+.prfs span{font-size:11px;font-weight:700;color:#5c6660;background:#f1f4ee;border-radius:6px;padding:1px 5px}
+.prfs span i{font-style:normal;color:#9aa39d;margin-right:3px}
 .team{border-top:8px solid var(--a)}.team.B{border-top-color:var(--b)}
 .team h3{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:400;font-size:22px;margin:0 0 4px;display:flex;justify-content:space-between}
 .roster{list-style:none;margin:10px 0 0;padding:0}
@@ -648,6 +661,13 @@ const fmt=s=>{const[y,m,d]=s.split('-').map(Number);return `${m}월 ${d}일 (${'
 const eid=(date,k)=>date+'__'+k;
 const POS=[['GK','골키퍼'],['LB','왼쪽 수비'],['CB','중앙 수비'],['RB','오른쪽 수비'],['DM','수비형 미드'],['CM','중앙 미드'],['AM','공격형 미드'],['LW','왼쪽 윙'],['RW','오른쪽 윙'],['ST','공격수']];
 const PORD=Object.fromEntries(POS.map((p,i)=>[p[0],i]));
+const PALL=['ALL','ALL','ALL'];
+const prefsOf=(e,k)=>{const m=S.members[k||(e&&e.key)]||{};const v=(e&&Array.isArray(e.prefs)&&e.prefs.length===3)?e.prefs:(Array.isArray(m.prefs)&&m.prefs.length===3?m.prefs:PALL);return v.slice()};
+const plab=p=>p==='ALL'?'올포지션':p;
+const prefPos=v=>v.find(p=>p!=='ALL')||'';
+/* 작은 순위 표시: 셋 다 올포지션이면 '올포지션' 하나만 */
+const prefTag=e=>{const v=prefsOf(e);if(v.every(p=>p==='ALL'))return `<span class="prfs"><span>올포지션</span></span>`;
+  return `<span class="prfs">${v.map((p,i)=>`<span><i>${i+1}</i>${esc(plab(p))}</span>`).join('')}</span>`};
 const GRP={GK:'GK',LB:'DF',CB:'DF',RB:'DF',DM:'MF',CM:'MF',AM:'MF',LW:'FW',RW:'FW',ST:'FW'};
 const B4=[['LB',15,72],['CB',38,77],['CB',62,77],['RB',85,72]];
 const FORM={
@@ -828,14 +848,18 @@ function rMatch(M){
   const lock=M.closed&&!admin();
   $('#bibs').innerHTML=['A','B'].map(t=>`<button class="bib ${t}${my===t?' sel':my&&my!==t?' dim':''}" data-act="team" data-t="${t}"${lock?' disabled':''}>${tName(M,t)}<small>${cnt(t)}명 · ${my===t?'내 팀':'이 팀으로'}</small></button>`).join('')
     +`<button class="nogo${my==='X'?' sel':''}" data-act="team" data-t="X"${lock?' disabled':''}>이번엔 불참</button>`;
-  $('#posbox').innerHTML=(my==='A'||my==='B')?`<h3 style="margin:18px 0 0;font-size:16px">포지션 ${mine.pos?'':'<span class="mut sm">· 골라 주세요</span>'}</h3><div class="chips">${POS.map(([c,l])=>`<button class="chip${mine.pos===c?' sel':''}" data-act="pos" data-p="${c}"${lock?' disabled':''}><b>${c}</b>${l}</button>`).join('')}</div>`
-    :`<p class="mut" style="margin:14px 0 0">${my==='X'?'불참으로 표시했어요. 마음이 바뀌면 팀을 고르세요.':'팀을 먼저 고르면 포지션을 고를 수 있어요.'}${lock?' 지금은 팀 선택이 마감됐어요.':''}</p>`;
+  if(my==='A'||my==='B'){const pv=prefsOf(mine);const r=S.prk||0;
+    $('#posbox').innerHTML=`<h3 style="margin:18px 0 0;font-size:16px">희망 포지션 <span class="mut sm">· 1~3순위</span></h3>
+    <div class="prk">${pv.map((p,i)=>`<button class="${i===r?'on':''}" data-act="prk" data-r="${i}"${lock?' disabled':''}><small>${i+1}순위</small><b>${esc(plab(p))}</b></button>`).join('')}</div>
+    <p class="mut sm" style="margin:10px 0 0">${r+1}순위로 넣을 포지션을 골라 주세요. 아무 데나 괜찮으면 올포지션이에요.</p>
+    <div class="chips" style="margin-top:8px">${[['ALL','올포지션'],...POS].map(([c,l])=>{const at=pv.indexOf(c);const rk=c!=='ALL'&&at>=0?`<span class="rk">${at+1}</span>`:'';return `<button class="chip${c==='ALL'?' allp':''}${pv[r]===c?' sel':''}" data-act="pref" data-p="${c}"${lock?' disabled':''}>${c==='ALL'?'<b>올포지션</b>':`<b>${c}</b>${l}`}${rk}</button>`}).join('')}</div>`}
+  else $('#posbox').innerHTML=`<p class="mut" style="margin:14px 0 0">${my==='X'?'불참으로 표시했어요. 마음이 바뀌면 팀을 고르세요.':'팀을 먼저 고르면 포지션을 고를 수 있어요.'}${lock?' 지금은 팀 선택이 마감됐어요.':''}</p>`;
   $('#rosters').innerHTML=['A','B'].map(t=>{
     const ps=list.filter(e=>e.team===t).sort((a,b)=>(PORD[a.pos]??99)-(PORD[b.pos]??99));
     const g={GK:0,DF:0,MF:0,FW:0};ps.forEach(e=>{if(GRP[e.pos])g[GRP[e.pos]]++});
     return `<div class="card team ${t}"><h3><span>${tName(M,t)}</span><span>${ps.length}명</span></h3>
     <div class="mut sm">골키퍼 ${g.GK} · 수비 ${g.DF} · 미드 ${g.MF} · 공격 ${g.FW}</div>
-    ${ps.length?`<ul class="roster">${ps.map(e=>`<li><span class="pc">${esc(e.pos||'-')}</span><span class="nm">${esc(e.name)}${e.key===S.me.key?' <span class="mut sm">(나)</span>':''}</span>${badge(gradeOf(e.key))}</li>`).join('')}</ul>`:'<p class="mut">아직 아무도 없어요.</p>'}</div>`}).join('');
+    ${ps.length?`<ul class="roster">${ps.map(e=>`<li><span class="pc">${esc(e.pos||'-')}</span><span class="nm">${esc(e.name)}${e.key===S.me.key?' <span class="mut sm">(나)</span>':''}${prefTag(e)}</span>${badge(gradeOf(e.key))}</li>`).join('')}</ul>`:'<p class="mut">아직 아무도 없어요.</p>'}</div>`}).join('');
   const no=list.filter(e=>e.team==='X').map(e=>e.name);
   const seen=new Set(list.map(e=>e.key));
   const yet=Object.entries(S.members).filter(([k])=>!seen.has(k)).map(([,m])=>m.name);
@@ -844,7 +868,7 @@ function rMatch(M){
 function admMatchR(M){
   if(!M){$('#admMatch').innerHTML='<div class="empty">경기가 없어요.</div>';$('#admRoster').innerHTML='';return}
   const list=entriesFor(M.date);
-  $('#admRoster').innerHTML=['A','B','X'].map(t=>{const ps=list.filter(e=>e.team===t);return `<div style="margin-bottom:10px"><b>${tName(M,t)}</b> <span class="mut sm">${ps.length}명</span>${ps.length?`<ul class="roster">${ps.map(e=>`<li><span class="pc">${esc(e.pos||'-')}</span><span class="nm">${esc(e.name)}${e.rt&&e.rt.v?`<span class="rtb">평점 ${(+e.rt.v).toFixed(1)}</span>`:''}</span><button class="x" data-act="unentry" data-id="${esc(eid(e.date,e.key))}" aria-label="빼기">×</button></li>`).join('')}</ul>`:''}</div>`}).join('');
+  $('#admRoster').innerHTML=['A','B','X'].map(t=>{const ps=list.filter(e=>e.team===t);return `<div style="margin-bottom:10px"><b>${tName(M,t)}</b> <span class="mut sm">${ps.length}명</span>${ps.length?`<ul class="roster">${ps.map(e=>`<li><span class="pc">${esc(e.pos||'-')}</span><span class="nm">${esc(e.name)}${e.team!=='X'?prefTag(e):''}${e.rt&&e.rt.v?`<span class="rtb">평점 ${(+e.rt.v).toFixed(1)}</span>`:''}</span><button class="x" data-act="unentry" data-id="${esc(eid(e.date,e.key))}" aria-label="빼기">×</button></li>`).join('')}</ul>`:''}</div>`}).join('');
   {
     const opts=Object.entries(S.members).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko')).map(([k,m])=>`<option value="${esc(k)}">${esc(m.name)}</option>`).join('');
     const past=S.matches.filter(mEnded).slice().reverse().slice(0,10);const SM=scoreMatch(),SL=SM?entriesFor(SM.date):[];
@@ -1059,7 +1083,16 @@ document.addEventListener('click',async e=>{
   if(a==='ratedone'){const k=S.me.key;const m=S.members[k];if(m)m.rateDone=true;const ok=await w(()=>m?db.doc('members/'+k).update({rateDone:true}):db.doc('members/'+k).set({name:S.me.name,grade:'회원',joined:today(),rate:myRate(),rateDone:true}),'저장했어요!');if(ok){location.hash='#match'}return}
   if(a==='team'&&M){if(M.closed&&!admin())return toast('팀 선택이 마감됐어요.');
     const id=eid(M.date,S.me.key);const cur=S.entries[id]||{};const t=b.dataset.t;
-    return w(()=>db.doc('entries/'+id).set({date:M.date,key:S.me.key,name:S.me.name,team:t,pos:t==='X'?'':(cur.pos||''),noShow:false,at:Date.now()}),t==='X'?'불참으로 표시했어요.':'팀을 골랐어요.')}
+    const pf=prefsOf(cur.key?cur:null,S.me.key);
+    return w(()=>db.doc('entries/'+id).set({date:M.date,key:S.me.key,name:S.me.name,team:t,pos:t==='X'?'':(cur.pos||prefPos(pf)),prefs:pf,noShow:false,at:Date.now()}),t==='X'?'불참으로 표시했어요.':'팀을 골랐어요.')}
+  if(a==='prk'){S.prk=+b.dataset.r;return rMatch(M)}
+  if(a==='pref'&&M){if(M.closed&&!admin())return;const id=eid(M.date,S.me.key);const en=S.entries[id];if(!en)return;
+    const r=S.prk||0,c=b.dataset.p,v=prefsOf(en),old=v[r],j=v.indexOf(c);
+    if(c!=='ALL'&&j>=0&&j!==r)v[j]=old;v[r]=c;
+    const up={prefs:v,at:Date.now()};const fp=prefPos(prefsOf(en));if(!en.pos||en.pos===fp)up.pos=prefPos(v);
+    Object.assign(en,up);S.prk=Math.min(r+1,2);rMatch(M);
+    const m=S.members[S.me.key];if(m){m.prefs=v;db.doc('members/'+S.me.key).update({prefs:v}).catch(()=>{})}
+    return w(()=>db.doc('entries/'+id).update(up))}
   if(a==='pos'&&M){const id=eid(M.date,S.me.key);if(!S.entries[id])return;return w(()=>db.doc('entries/'+id).update({pos:b.dataset.p,at:Date.now()}))}
   if(!admin()&&['addguest','swapteam','addperson','quickadd','mkmatch','close','delmatch','addto','unentry','noshow','delmem'].includes(a))return;
   if(a==='swapteam'){const e2=S.entries[b.dataset.id];if(!e2||(e2.team!=='A'&&e2.team!=='B'))return;const t=e2.team==='A'?'B':'A';return w(()=>db.doc('entries/'+b.dataset.id).update({team:t,at:Date.now()}),e2.name+' 님을 '+tName(curMatch(),t)+'(으)로 옮겼어요.')}
