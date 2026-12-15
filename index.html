@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261215030426";
+<script>const BUILD="20261215031846";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -85,6 +85,15 @@ main{max-width:1180px;margin:0 auto;padding:20px max(5vw,16px) 60px}
 .badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
 .badge.g-관리자{background:#1b2b22;color:#ffd23f}.badge.g-회원{background:#d9f1e2;color:#0c5a31}.badge.g-준회원{background:#ececec;color:#555}
 .mbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.mline{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(22,32,27,.1);background:#fff;font-size:14px;white-space:nowrap;overflow:hidden}
+.mline[hidden]{display:none!important}
+#minfo{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+#minfo b{font-weight:800;flex:none}
+#minfo span{color:var(--mut);flex:none}
+#minfo .mpl{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#minfo .mcl{color:var(--bad);font-weight:700}
+#mwx{flex:none;font-size:13px;color:var(--mut)}
+@media(max-width:400px){#minfo .mpl{display:none}}
 .mbar select{min-height:46px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
 .btn.pri{background:var(--grass);border-color:var(--grass);color:#fff}
@@ -491,7 +500,7 @@ body.adm .top{background:rgba(31,42,36,.94)}
       <div class="card" id="hrec"></div>
       <div class="tiles" id="htiles"></div>
     </section>
-    <div class="mbar" id="mbar"><select id="msel" aria-label="경기 선택"></select><div class="mboxes"><div class="mbox" id="minfo"></div><div class="mbox wxbox" id="mwx"></div></div></div>
+    <div class="mbar" id="mbar"><select id="msel" aria-label="경기 선택"></select><div class="mline"><div id="minfo"></div><div id="mwx"></div></div></div>
 
     <section id="v-match">
       <div id="mempty"></div>
@@ -833,8 +842,10 @@ function render(){
   document.querySelectorAll('.admin-only').forEach(e=>e.hidden=!admin());
   $('#mbar').hidden=r==='members'||r==='home'||r==='rate'||r==='anim';document.body.classList.toggle('adm',r==='admin');$('#admlink').hidden=!admin()||r==='admin';
   $('#msel').innerHTML=S.matches.length?S.matches.slice().reverse().map(x=>`<option value="${esc(x.date)}"${x.date===S.sel?' selected':''}>${esc(fmt(x.date))}${x.date===today()?' · 오늘':''}</option>`).join(''):'<option>경기 없음</option>';
+  if(r!=='admin'&&S.selAdm){S.sel=null;S.selAdm=false;pickDate()}
   const M=curMatch();
-  $('#minfo').innerHTML=M?`<div class="mk">경기 일정</div><div class="mv">${esc(fmt(M.date))}</div><div>${esc(M.time||'')}</div><div class="ms">${esc(M.place||'')}</div>${M.closed?'<div class="ms" style="color:var(--bad)">팀 선택 마감</div>':''}`:'';$('#mwx').dataset.wx=M?M.date:'';$('#mwx').parentNode.hidden=!M;if(M&&!$('#mwx').innerHTML)$('#mwx').innerHTML='<div class="mk">날씨</div><div class="ms">불러오는 중…</div>';
+  $('#msel').hidden=r!=='admin';
+  $('#minfo').innerHTML=M?`<b>${esc(fmt(M.date))}</b><span>${esc(M.time||'')}</span><span class="mpl">${esc(M.place||'')}</span>${M.closed?'<span class="mcl">마감</span>':''}`:'';$('#mwx').dataset.wx=M?M.date:'';$('#mwx').parentNode.hidden=!M;if(M&&!$('#mwx').innerHTML)$('#mwx').textContent='날씨 불러오는 중…';
   if(r==='admin'&&!admin()){location.hash='#home';return}
   if(r==='home')rHome();else if(r==='rate')rRate();else if(r==='admin')rAdmin(M);else if(r==='match'){rMatch(M);rAddList(M)}else if(r==='attend')rAttend(M);else if(r==='board')rBoard(M);else if(r==='anim')rAnim();else rMembers();
 }
@@ -1127,7 +1138,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='msel'){S.sel=t.value;return render()}
+  if(t.id==='msel'){S.sel=t.value;S.selAdm=true;return render()}
   if((t.dataset.act==='agrade'||t.dataset.act==='apos')&&admin()){const k=t.dataset.k,m=S.members[k];if(!m)return;const M=curMatch();
     if(t.dataset.act==='agrade'){const v=+t.value;m.adminGrade=v||null;rAddList(M);return w(()=>db.doc('members/'+k).update({adminGrade:v||null}),v?m.name+' 님 등급을 A'+(6-v)+'로 정했어요.':'본인 평가로 되돌렸어요.')}
     const pv=t.value;const id=M&&eid(M.date,k);m.pref=pv;
