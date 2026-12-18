@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261218052137";
+<script>const BUILD="20261218054226";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -489,7 +489,7 @@ body.adm .top{background:rgba(31,42,36,.94)}
     <nav>
       <a href="#home" data-r="home"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg></span>홈</a>
       <a href="#match" data-r="match"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><path d="M12 7.6l3.9 2.8-1.5 4.6H9.6l-1.5-4.6z"/><path d="M12 3.2v4.4M15.9 10.4l4.2-1.3M14.4 15l2.6 3.5M9.6 15 7 18.5M8.1 10.4 3.9 9.1"/></svg></span>이번 경기</a>
-      <a href="#attend" data-r="attend"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 20.5V12M12 20.5V5.5M17.5 20.5v-5.5"/></svg></span>출석률</a>
+      <a href="#attend" data-r="attend" class="admin-only"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 20.5V12M12 20.5V5.5M17.5 20.5v-5.5"/></svg></span>출석률</a>
       <a href="#board" data-r="board"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 12h16"/><circle cx="12" cy="12" r="2.6"/><path d="M8.5 7.5l2 0M14 16.5l1.8 1.5M15.8 16.5 14 18"/></svg></span>전략판</a>
       <a href="#anim" data-r="anim"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg></span>애니전술</a>
       <a href="#members" data-r="members"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.2"/><path d="M3.2 19.5c.8-3.3 3.1-5.2 5.8-5.2s5 1.9 5.8 5.2"/><circle cx="17" cy="9.2" r="2.5"/><path d="M15.8 14.3c2.4.2 4.2 1.9 4.9 5"/></svg></span>회원</a>
@@ -520,6 +520,8 @@ body.adm .top{background:rgba(31,42,36,.94)}
       <div class="card admcard" id="addbox" hidden>
         <h2>인원 추가 · 팀 밸런스 <span class="badge g-관리자">관리자만</span></h2>
         <div id="addScore"></div>
+        <button class="btn pri" data-act="teamimg" style="width:100%;margin-top:10px">팀 나누기 사진 복사</button>
+        <p class="mut sm" style="margin:6px 0 0">누르면 두 팀 명단이 사진으로 복사돼요. 카카오톡 대화창에 붙여넣기 하면 돼요.</p>
         <div style="display:flex;gap:8px;margin-top:10px"><input id="addName" maxlength="20" placeholder="새 인원 이름 (기록이 계속 남아요)" style="flex:1;min-width:0;min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px"><button class="btn pri" data-act="addperson">등록</button></div>
         <button class="btn guestbtn" data-act="addguest" style="width:100%;margin-top:8px">＋ 게스트 추가 <span class="mut sm" id="nextGuest"></span></button>
         <p class="mut sm" style="margin:6px 0 0">등급을 직접 지정하면 본인 평가보다 우선해서 팀 점수에 반영돼요. 경기에는 자동으로 들어가지 않아요. 매 경기마다 이름 옆 <b>+S1 / +S2</b>를 눌러 주세요.</p>
@@ -854,7 +856,7 @@ function render(){
   const M=curMatch();
   $('#msel').hidden=r!=='admin';
   $('#minfo').innerHTML=M?`<b>${esc(fmt(M.date).replace(/(\d+)월 (\d+)일/,'$1/$2'))}</b><span>${esc(M.time||'').replace(/^(\d+:\d+)(~.*)$/,'$1<i class="mte">$2</i>')}</span><span class="mpl">${esc(M.place||'')}</span>${M.closed?'<span class="mcl">마감</span>':''}`:'';$('#mwx').dataset.wx=M?M.date:'';$('#mwx').parentNode.hidden=!M;if(M&&!$('#mwx').innerHTML)$('#mwx').textContent='날씨 불러오는 중…';
-  if(r==='admin'&&!admin()){location.hash='#home';return}
+  if((r==='admin'||r==='attend')&&!admin()){location.hash='#home';return}
   if(r==='home')rHome();else if(r==='rate')rRate();else if(r==='admin')rAdmin(M);else if(r==='match'){rMatch(M);rAddList(M)}else if(r==='attend')rAttend(M);else if(r==='board')rBoard(M);else if(r==='anim')rAnim();else rMembers();
 }
 
@@ -1086,11 +1088,55 @@ function memList(sel,ad){
     return `<tr><td><b>${esc(m.name)}</b></td><td>${ad&&g!=='관리자'?`<select data-act="grade" data-k="${esc(k)}" aria-label="등급"><option${g==='회원'?' selected':''}>회원</option><option${g==='준회원'?' selected':''}>준회원</option></select>`:badge(g)}</td><td class="num">${s.rate==null?'–':s.rate+'%'}</td><td class="num">${esc(m.joined||'')}</td>${ad?`<td>${g==='관리자'||k===S.me.key?'':`<button class="btn warn" data-act="delmem" data-k="${esc(k)}">삭제</button>`}</td>`:''}</tr>`}).join('')}</tbody></table>`:'<div class="empty">아직 회원이 없어요.</div>';
 }
 
+
+/* ---------- 팀 나누기 사진 (관리자, 카톡 붙여넣기용) ---------- */
+async function teamImgBlob(M){
+  try{await document.fonts.ready}catch(_){}
+  const L=entriesFor(M.date),F='"Pretendard Variable",Pretendard,sans-serif';
+  const T=['A','B'].map(t=>L.filter(e=>e.team===t&&!e.noShow).sort((a,b)=>(PORD[a.pos]??99)-(PORD[b.pos]??99)||a.name.localeCompare(b.name,'ko')));
+  const W=540,P=24,G=12,CW=(W-P*2-G)/2,RH=36,HD=104,TH=56,n=Math.max(1,T[0].length,T[1].length);
+  const H=HD+TH+n*RH+20+40,K=2;
+  const c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.scale(K,K);
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.textBaseline='middle';x.fillStyle='#5f9e35';x.font=`800 15px ${F}`;x.fillText('S LEAGUE',P,36);
+  x.fillStyle='#16201b';x.font=`800 22px ${F}`;
+  const [y,m,d]=M.date.split('-').map(Number);const dw='일월화수목금토'[new Date(y,m-1,d).getDay()];
+  x.fillText(`${m}/${d} (${dw}) ${M.time||''}`.trim(),P,66);
+  x.fillStyle='#66736c';x.font=`500 14px ${F}`;x.fillText(`${M.place||''}${M.place?' · ':''}총 ${T[0].length+T[1].length}명`,P,90);
+  [['A','#f8b8a0','#7a3b22','#fdf1ec'],['B','#a9cbf2','#1f4d80','#eef5fd']].forEach(([t,bg,ink,soft],i)=>{
+    const X=P+i*(CW+G),ps=T[i],Y=HD;
+    x.fillStyle=soft;rr(X,Y,CW,TH+n*RH+16,16);x.fill();
+    x.fillStyle=bg;rr(X,Y,CW,TH,16);x.fill();x.fillRect(X,Y+TH-16,CW,16);
+    x.fillStyle=ink;x.font=`800 19px ${F}`;x.textAlign='left';x.fillText(tName(M,t),X+16,Y+TH/2);
+    x.textAlign='right';x.font=`800 19px ${F}`;x.fillText(ps.length+'명',X+CW-16,Y+TH/2);x.textAlign='left';
+    ps.forEach((e,j)=>{const ry=Y+TH+8+j*RH+RH/2;
+      x.fillStyle='#16201b';x.font=`700 17px ${F}`;x.fillText(`${j+1}. ${e.name}`,X+16,ry);
+      if(e.pos){x.fillStyle='#8a958f';x.font=`600 13px ${F}`;x.textAlign='right';x.fillText(e.pos,X+CW-16,ry);x.textAlign='left'}
+      if(j<ps.length-1){x.fillStyle='rgba(0,0,0,.06)';x.fillRect(X+14,ry+RH/2,CW-28,1)}});
+    if(!ps.length){x.fillStyle='#8a958f';x.font=`500 15px ${F}`;x.fillText('아직 없음',X+16,Y+TH+8+RH/2)}
+  });
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function copyTeamImg(M){
+  const bp=teamImgBlob(M);
+  try{
+    if(!navigator.clipboard||!window.ClipboardItem)throw 0;
+    await navigator.clipboard.write([new ClipboardItem({'image/png':bp})]);
+    toast('팀 사진을 복사했어요. 카카오톡에 붙여넣기 하세요.');return;
+  }catch(_){}
+  const blob=await bp;if(!blob)return toast('사진을 만들지 못했어요.');
+  const f=new File([blob],`S-LEAGUE-팀-${M.date}.png`,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast('이 브라우저는 복사가 안 돼서 사진으로 저장했어요.');
+}
 /* ---------- 동작 ---------- */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;
   const a=b.dataset.act;const M=curMatch();
   if(a==='logout')return logout();
+  if(a==='teamimg'){if(admin()&&M)copyTeamImg(M);return}
   if(a==='bspick'){const v=g2(b.dataset.v);$('#bsin').value=v;$('#bsprev').textContent=v;return}
   if(a==='bssave')return saveBadge($('#bsin').value);
   if(a==='bsclear')return saveBadge('');
