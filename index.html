@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261218022944";
+<script>const BUILD="20261218052137";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -701,7 +701,7 @@ const store={get(){try{return localStorage.getItem(LS)}catch(e){return null}},se
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)};
 async function w(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){const c=e&&e.code;toast(c==='invalid_argument'?'저장할 권한이 없어요. 사이트 공유에서 참여(Contributor) 권한을 받아야 해요.':c==='quota_exceeded'?'저장 공간이 가득 찼어요. 관리자에게 알려 주세요.':'저장하지 못했어요. 잠시 후 다시 해 주세요.');return false}}
-const isAdminName=n=>S.admins.includes(norm(n));
+const isAdminName=n=>S.admins.includes(norm(n))&&!(S.admOff||[]).includes(norm(n));
 const admin=()=>!!S.me&&isAdminName(S.me.name)&&admOk(S.me.name);
 const maskName=n=>{const a=Array.from(String(n||''));return a.length<2?a.join(''):a.length===2?a[0]+'0':a[0]+'0'.repeat(a.length-2)+a[a.length-1]};
 const dName=(k,n)=>(admin()||(S.me&&k===S.me.key))?n:maskName(n);
@@ -1035,7 +1035,7 @@ function rAdminRate(){
 }
 const nextGuest=()=>{let n=0;for(const m of Object.values(S.members)){const r=/^게스트(\d+)$/.exec(m.name||'');if(r)n=Math.max(n,+r[1])}return '게스트'+(n+1)};
 const lastPos=k=>{const es=Object.values(S.entries).filter(e=>e.key===k&&e.pos).sort((a,b)=>a.date<b.date?1:-1);return es.length?es[0].pos:((S.members[k]||{}).pref||'')};
-const delBtn=k=>{const m=S.members[k];if(!m||isAdminName(m.name)||k===S.me.key)return '';return `<button class="btn sm del" data-act="delmem" data-k="${esc(k)}" aria-label="회원 삭제">삭제</button>`};
+const delBtn=k=>{const m=S.members[k];if(!m||k===S.me.key)return '';return `<button class="btn sm del" data-act="delmem" data-k="${esc(k)}" aria-label="회원 삭제">삭제</button>`};
 function rAddList(M){
   const box=$('#addbox');box.hidden=!admin()||!M;if(box.hidden)return;
   const L=entriesFor(M.date);const a=L.filter(e=>e.team==='A'),b=L.filter(e=>e.team==='B');const sa=teamScore(a),sb=teamScore(b);
@@ -1072,7 +1072,7 @@ function richList(sel,ad){
   const v=(l,x,sub)=>`<div class="mi"><span>${l}</span><b>${x}</b>${sub?`<small>${sub}</small>`:''}</div>`;
   $(sel).innerHTML=`<div class="mtool"><span class="mut sm">${rows.length}명</span><select id="msort" class="btn" aria-label="정렬">${[['name','이름순'],['att','출석률 높은 순'],['win','승률 높은 순'],['rt','평균 평점 높은 순'],['abil','능력 점수 높은 순']].map(([k,l])=>`<option value="${k}"${k===so?' selected':''}>${l}</option>`).join('')}</select></div>`
   +(rows.length?rows.map(r=>{const m=r.m,rate=m.rate||{};
-    const op=S.mOpen.has(r.k);return `<div class="mcard${op?' open':''}"><div class="mtop" role="button" tabindex="0" data-act="mtog" data-k="${esc(r.k)}" aria-expanded="${op}"><b class="mn">${esc(m.name)}</b>${ad&&r.g!=='관리자'&&r.k!==S.me.key?`<button class="btn warn sm mdel" data-act="delmem" data-k="${esc(r.k)}">삭제</button>`:''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="mbody"><div class="mbin"><div class="mh">${ad&&r.g!=='관리자'?`<select data-act="grade" data-k="${esc(r.k)}" aria-label="등급"><option${r.g==='회원'?' selected':''}>회원</option><option${r.g==='준회원'?' selected':''}>준회원</option></select>`:badge(r.g)}${m.guest?'<span class="badge">게스트</span>':''}${m.badge?`<span class="badge">표시 ${esc(m.badge)}</span>`:''}</div>
+    const op=S.mOpen.has(r.k);return `<div class="mcard${op?' open':''}"><div class="mtop" role="button" tabindex="0" data-act="mtog" data-k="${esc(r.k)}" aria-expanded="${op}"><b class="mn">${esc(m.name)}</b>${ad&&r.k!==S.me.key?`<button class="btn warn sm mdel" data-act="delmem" data-k="${esc(r.k)}">삭제</button>`:''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="mbody"><div class="mbin"><div class="mh">${ad&&r.g!=='관리자'?`<select data-act="grade" data-k="${esc(r.k)}" aria-label="등급"><option${r.g==='회원'?' selected':''}>회원</option><option${r.g==='준회원'?' selected':''}>준회원</option></select>`:badge(r.g)}${m.guest?'<span class="badge">게스트</span>':''}${m.badge?`<span class="badge">표시 ${esc(m.badge)}</span>`:''}</div>
     <div class="mgrid">${v('능력',r.pg?esc(r.pg):'–',r.ps!=null?r.ps+'점'+(m.adminGrade?' · 관리자 지정':''):'평가 전')}${v('포지션',esc(m.pref||r.top||'–'),[m.pref?'기본 지정':'',r.top?'가장 많이 '+esc(r.top):'',r.last&&r.last!==r.top?'최근 '+esc(r.last):''].filter(Boolean).join(' · ')||'기록 없음')}
     ${v('출석률',r.st.rate==null?'–':r.st.rate+'%',r.st.tot?`${r.st.att}/${r.st.tot}경기`:'')}${v('승률',r.R.rate==null?'–':r.R.rate+'%',r.R.n?`${r.R.w}승 ${r.R.d}무 ${r.R.l}패`:'')}
     ${v('평균 평점',r.ra==null?'–':r.ra.toFixed(1),r.nr?r.nr+'경기':'')}${v('등록일',esc((m.joined||'').slice(2).replace(/-/g,'.'))||'–','')}</div>
@@ -1135,7 +1135,8 @@ document.addEventListener('click',async e=>{
   if(a==='noshow'){const e2=S.entries[b.dataset.id];if(e2)return w(()=>db.doc('entries/'+b.dataset.id).update({noShow:!e2.noShow}))}
   if(a==='mtog'){S.mOpen=S.mOpen||new Set();const k=b.dataset.k,c=b.closest('.mcard'),on=!S.mOpen.has(k);on?S.mOpen.add(k):S.mOpen.delete(k);
     document.querySelectorAll('.mtop[data-k="'+CSS.escape(k)+'"]').forEach(x=>{x.closest('.mcard').classList.toggle('open',on);x.setAttribute('aria-expanded',on)});return}
-  if(a==='delmem'){const k=b.dataset.k;const mm=S.members[k];if(!mm||!confirm(mm.name+' 님을 정말 삭제하시겠습니까?'))return;const t=today();
+  if(a==='delmem'){const k=b.dataset.k;const mm=S.members[k];if(!mm||k===S.me.key)return;const isA=isAdminName(mm.name);if(!confirm(mm.name+' 님을 정말 삭제하시겠습니까?'+(isA?'\n(관리자예요. 삭제하면 관리자 권한도 없어져요.)':'')))return;
+    if(isA&&!await w(()=>db.doc('boards/cfg_admins').set({kind:'config',off:[...new Set([...(S.admOff||[]),norm(mm.name)])],at:Date.now()},{merge:true})))return;const t=today();
     const ok=await w(()=>db.doc('members/'+k).delete(),mm.name+' 님을 삭제했어요.');
     if(ok)for(const[id,en]of Object.entries(S.entries))if(en.key===k&&en.date>=t)await w(()=>db.doc('entries/'+id).delete());return}
   if(a==='addf'){S.addF=b.dataset.f;return rAddList(curMatch())}
@@ -1215,9 +1216,10 @@ window.addEventListener('pointercancel',e=>endDrag(e,true));
   try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){db=null}
   if(!db){clearTimeout(lt);$('#lmsg').textContent='데이터 저장소에 연결하지 못했어요. 새로고침해 주세요.';return}
   const first=new Set();
-  const mark=k=>{first.add(k);if(first.size===4&&!S.ready){S.ready=true;autoMatch();clearTimeout(lt);const n=store.get();if(n){const k2=keyOf(n);if(isAdminName(n)?admOk(n):S.members[k2]){S.me={name:n,key:k2};ensureAdminDoc()}}}render()};
+  const mark=k=>{first.add(k);if(first.size===5&&!S.ready){S.ready=true;autoMatch();clearTimeout(lt);const n=store.get();if(n){const k2=keyOf(n);if(isAdminName(n)?admOk(n):S.members[k2]){S.me={name:n,key:k2};ensureAdminDoc()}}}render()};
   const err=()=>{$('#lmsg').textContent='데이터를 불러오지 못했어요. 새로고침해 주세요.'};
   S.admins=['이상도','은칠성','함승민','김석희','이종진','전진솔','이한성','이민영'].map(norm);mark('a');
+  db.doc('boards/cfg_admins').onSnapshot(s=>{const d=s.exists?s.data():null;S.admOff=(d&&d.off)||[];mark('c')},()=>mark('c'));
   db.collection('members').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name)o[d.id]=v});S.members=o;mark('m')},err);
   db.collection('matches').onSnapshot(s=>{S.matches=s.docs.map(d=>d.data()).filter(x=>x&&x.date).sort((a,b)=>a.date<b.date?-1:1);pickDate();mark('x')},err);
   db.collection('entries').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.date&&v.key)o[d.id]=v});S.entries=o;mark('e')},err);
