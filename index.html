@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>const BUILD="20261219021713";
+<script>const BUILD="20261219023525";
 (function(){const chk=()=>fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==BUILD){const u=new URL(location.href);if(u.searchParams.get('v')===v.build)return;u.searchParams.set('v',v.build);location.replace(u.toString())}}).catch(()=>{});
   chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -477,8 +477,10 @@ nav a .admtag{font-size:11px;font-weight:600;margin-left:2px;opacity:.75}
 .dsum div{background:var(--soft);border-radius:12px;padding:10px 12px}.dsum small{display:block;font-size:12px;color:var(--mut)}.dsum b{font-size:17px}
 .drow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 .drow .nm{flex:1;min-width:0}.drow .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drow .nm small{font-size:12px;color:var(--mut)}
-.drow select{flex:none;max-width:132px;min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;padding:0 6px;font-size:13px}
-.drow .pay{flex:none;min-width:64px;min-height:38px;border-radius:10px;border:1.5px solid #f0c4c4;background:#fdf1f1;color:#b44b4b;font-weight:700;font-size:13px}
+.dhead{display:flex;gap:6px;font-size:12px;color:var(--mut);padding:4px 0}.dhead span:first-child{flex:1}.dhead span:nth-child(2){width:96px}.dhead span:nth-child(3),.dhead span:nth-child(4){width:58px;text-align:center}
+.drow{gap:6px}.drow .pay{min-width:58px;width:58px}
+.drow select{flex:none;width:96px;min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;padding:0 6px;font-size:13px}
+.drow .pay{flex:none;min-width:58px;min-height:38px;border-radius:10px;border:1.5px solid #f0c4c4;background:#fdf1f1;color:#b44b4b;font-weight:700;font-size:13px}
 .drow .pay.ok{border-color:#bfe0a4;background:#eef8e5;color:#3f7a1c}.drow .pay.free{border-color:var(--line);background:var(--soft);color:var(--mut)}
 .dset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}.dset label{display:grid;gap:4px;font-size:12.5px;color:var(--mut)}
 .dset input{min-height:42px;border-radius:10px;border:1.5px solid var(--line);padding:0 10px;font:inherit;font-size:14px;color:var(--ink);width:100%}
@@ -1566,60 +1568,73 @@ document.addEventListener('click',async e=>{
 /* ---------- 회비 ---------- */
 const DCAT=[['A','아빠·교사·직장인','직장인 등'],['B','대학생·취준생·사역자','대학생 등'],['C','재학생','재학생']];
 const man=v=>{v=+v||0;return v%10000===0?(v/10000)+'만원':won(v)};
-const DEF_TERMS=[{id:'2027-1',title:'2027 상반기',due:'2027-02-28',fee:{A:100000,B:60000,C:0}}];
-S.dues=null;S.dTerm=null;S.dSet=false;
+const DEF_FEE={A:100000,B:60000,C:0};
+S.dues=null;S.dYear=null;S.dSet=false;
 const won=v=>(+v||0).toLocaleString('ko-KR')+'원';
-const dTerms=()=>{const t=S.dues&&S.dues.terms;return t&&t.length?t:DEF_TERMS};
-const dCur=()=>{const T=dTerms();return T.find(x=>x.id===S.dTerm)||T[T.length-1]};
+const dStored=()=>(S.dues&&S.dues.terms)||[];
+const dYears=()=>{const y=new Set(dStored().map(t=>String(t.id).slice(0,4)).filter(x=>/^\d{4}$/.test(x)));if(!y.size)y.add('2027');return [...y].sort()};
+const dYear=()=>{const Y=dYears();return Y.includes(S.dYear)?S.dYear:Y[Y.length-1]};
+const dHalf=(y,h)=>{const id=y+'-'+h;const t=dStored().find(x=>x.id===id);const f=dStored().find(x=>String(x.id).startsWith(y))||dStored()[dStored().length-1];
+  return t||{id,title:`${y} ${h===1?'상반기':'하반기'}`,due:h===1&&y==='2027'?'2027-02-28':'',fee:Object.assign({},(f&&f.fee)||DEF_FEE)}};
+const dHalves=()=>{const y=dYear();return[dHalf(y,1),dHalf(y,2)]};
 const dCat=k=>(S.dues&&S.dues.cat&&S.dues.cat[k])||null;
 const dPaid=(t,k)=>(S.dues&&S.dues.paid&&S.dues.paid[t.id]&&S.dues.paid[t.id][k])||null;
 const dFee=(t,k)=>{const c=dCat(k);return c?(+((t.fee||{})[c])||0):null};
-function dueTag(k){const t=dCur();if(dPaid(t,k))return'<span class="dtag ok">납부</span>';const f=dFee(t,k);if(f===0)return'<span class="dtag free">면제</span>';return'<span class="dtag no">미납</span>'}
+const dSt=(t,k)=>dPaid(t,k)?'ok':dFee(t,k)===0?'free':'no';
+const DSTL={ok:'납부',free:'면제',no:'미납'};
+function dueTag(k){return dHalves().map((t,i)=>{const s=dSt(t,k);return `<span class="dtag ${s}">${i?'하':'상'} ${DSTL[s]}</span>`}).join(' ')}
 const dueMembers=()=>Object.entries(S.members).filter(([,m])=>!m.guest);
-function dWrite(o){const base=S.dues?{}:{kind:'config',terms:DEF_TERMS};return db.doc('boards/cfg_dues').set(Object.assign(base,o,{at:Date.now()}),{merge:true})}
+function dWrite(o){const base=S.dues?{}:{kind:'config'};return db.doc('boards/cfg_dues').set(Object.assign(base,o,{at:Date.now()}),{merge:true})}
+function dTermsWith(list){const T=dStored().slice();list.forEach(n=>{const i=T.findIndex(x=>x.id===n.id);if(i>=0)T[i]=n;else T.push(n)});return T.sort((a,b)=>String(a.id).localeCompare(String(b.id)))}
 function rDues(){
-  const el=$('#dues');if(!el)return;const T=dTerms(),t=dCur();
-  const L=dueMembers().map(([k,m])=>({k,m,c:dCat(k),f:dFee(t,k),p:dPaid(t,k)}));
-  const need=L.filter(x=>x.f!==0),paid=need.filter(x=>x.p);
-  const sum=paid.reduce((a,x)=>a+(x.f||0),0),exp=need.reduce((a,x)=>a+(x.f||0),0);
-  const dd=t.due?Math.ceil((new Date(t.due+'T23:59:59')-new Date())/864e5):null;
-  L.sort((a,b)=>(!!a.p-!!b.p)||((a.f===0)-(b.f===0))||a.m.name.localeCompare(b.m.name,'ko'));
+  const el=$('#dues');if(!el)return;const Y=dYears(),y=dYear(),H=dHalves();
+  const L=dueMembers().map(([k,m])=>({k,m,c:dCat(k),s:H.map(t=>dSt(t,k))}));
+  L.sort((a,b)=>a.m.name.localeCompare(b.m.name,'ko'));
+  const cnt=i=>{const n=L.filter(x=>x.s[i]!=='free');return `${n.filter(x=>x.s[i]==='ok').length}/${n.length}명`};
+  const dueTxt=t=>{if(!t.due)return'마감일 미정';const dd=Math.ceil((new Date(t.due+'T23:59:59')-new Date())/864e5);return `${fmt(t.due)}까지${dd>=0?` (D-${dd})`:' (마감)'}`};
+  const fee=H[0].fee||DEF_FEE;
   const setHtml=S.dSet?`<div class="dset">
-    <label class="full">기간 이름<input id="dsTitle" maxlength="30" value="${esc(t.title)}"></label>
-    <label class="full">납부 마감일<input id="dsDue" type="date" value="${esc(t.due||'')}"></label>
-    ${DCAT.map(([c,l])=>`<label${c==='C'?' class="full"':''}>${esc(l)} (원)<input id="dsF${c}" type="number" inputmode="numeric" min="0" step="10000" value="${+((t.fee||{})[c])||0}"></label>`).join('')}
-    <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-dact="setsave" style="flex:1">설정 저장</button><button class="btn" data-dact="newterm">다음 회비 기간 추가</button></div>
-    <p class="mut sm full" style="margin:0">직장인 등 = 아빠·교사·직장인, 대학생 등 = 대학생·취준생·사역자. 회원별 구분은 한 번만 정해 두면 다음 기간에도 그대로 쓰여요.</p></div>`:'';
+    <label>상반기 마감일<input id="dsDue1" type="date" value="${esc(H[0].due||'')}"></label>
+    <label>하반기 마감일<input id="dsDue2" type="date" value="${esc(H[1].due||'')}"></label>
+    ${DCAT.map(([c,l])=>`<label${c==='C'?' class="full"':''}>${esc(l)} (원)<input id="dsF${c}" type="number" inputmode="numeric" min="0" step="10000" value="${+fee[c]||0}"></label>`).join('')}
+    <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-dact="setsave" style="flex:1">설정 저장</button><button class="btn" data-dact="newyear">${+Y[Y.length-1]+1}년 추가</button></div>
+    <p class="mut sm full" style="margin:0">금액은 상반기·하반기 같게 적용돼요. 회원별 구분은 한 번만 정해 두면 계속 그대로 쓰여요.</p></div>`:'';
   el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">회비 납부</h2><button class="btn" data-dact="set" style="min-height:36px;font-size:13px">${S.dSet?'설정 닫기':'회비 설정'}</button></div>
-    ${T.length>1?`<div class="terms">${T.map(x=>`<button class="${x.id===t.id?'on':''}" data-dact="term" data-id="${esc(x.id)}">${esc(x.title)}</button>`).join('')}</div>`:''}
-    <p class="mut sm" style="margin:6px 0 12px"><b style="color:var(--ink)">${esc(t.title)}</b>${t.due?` · ${esc(fmt(t.due))}까지${dd!=null?(dd>=0?` (D-${dd})`:' (마감)'):''}`:''} · <br>${DCAT.map(([c,,sh])=>`${esc(sh)} ${(+((t.fee||{})[c])||0)?man(t.fee[c]):'무료'}`).join(' · ')}</p>
+    ${Y.length>1?`<div class="terms">${Y.map(x=>`<button class="${x===y?'on':''}" data-dact="year" data-y="${esc(x)}">${esc(x)}년</button>`).join('')}</div>`:''}
+    <p class="mut sm" style="margin:6px 0 12px">${DCAT.map(([c,,sh])=>`${esc(sh)} ${(+fee[c]||0)?man(fee[c]):'무료'}`).join(' · ')}<br>
+    <b style="color:var(--ink)">${esc(y)} 상반기</b> ${esc(dueTxt(H[0]))} · 납부 ${cnt(0)}<br><b style="color:var(--ink)">${esc(y)} 하반기</b> ${esc(dueTxt(H[1]))} · 납부 ${cnt(1)}</p>
     ${setHtml}
-    <div class="dsum"><div><small>납부</small><b>${paid.length}</b><span class="mut sm"> / ${need.length}명</span></div><div><small>모인 회비</small><b>${won(sum)}</b></div><div><small>남은 회비</small><b>${won(Math.max(0,exp-sum))}</b></div></div>
     ${L.some(x=>!x.c)?`<p class="mut sm" style="margin:0 0 6px">구분이 비어 있는 회원은 이름 옆에서 한 번만 골라 주세요.</p>`:''}
-    <div>${L.map(x=>`<div class="drow"><div class="nm"><b>${esc(x.m.name)}</b><small>${x.p?`${esc(fmtAt(x.p))} 납부 확인`:x.f===0?'면제':x.f==null?'구분 미정':man(x.f)}</small></div>
+    <div class="dhead"><span></span><span>구분</span><span>상반기</span><span>하반기</span></div>
+    <div>${L.map(x=>`<div class="drow"><div class="nm"><b>${esc(x.m.name)}</b></div>
       <select data-dcat="${esc(x.k)}" aria-label="회비 구분"><option value=""${x.c?'':' selected'}>구분 선택</option>${DCAT.map(([c,l,sh])=>`<option value="${c}"${x.c===c?' selected':''} title="${esc(l)}">${esc(sh)}</option>`).join('')}</select>
-      ${x.f===0&&!x.p?'<button class="pay free" disabled>면제</button>':`<button class="pay${x.p?' ok':''}" data-dact="pay" data-k="${esc(x.k)}">${x.p?'납부':'미납'}</button>`}</div>`).join('')||'<div class="empty">아직 회원이 없어요.</div>'}</div>
+      ${H.map((t,i)=>x.s[i]==='free'?`<button class="pay free" disabled aria-label="${i?'하반기':'상반기'} 면제">면제</button>`:`<button class="pay${x.s[i]==='ok'?' ok':''}" data-dact="pay" data-t="${esc(t.id)}" data-h="${i}" data-k="${esc(x.k)}" aria-label="${i?'하반기':'상반기'} ${DSTL[x.s[i]]}">${DSTL[x.s[i]]}</button>`).join('')}</div>`).join('')||'<div class="empty">아직 회원이 없어요.</div>'}</div>
     <p class="mut sm" style="margin:10px 0 0">미납/납부 버튼을 누르면 바뀌어요.</p>`;
 }
+const dRe=()=>{rDues();rAttend(curMatch())};
 document.addEventListener('change',e=>{const s=e.target.closest('[data-dcat]');if(!s||!admin())return;const k=s.dataset.dcat,v=s.value;
   const cat=Object.assign({},(S.dues&&S.dues.cat)||{});if(v)cat[k]=v;else delete cat[k];
-  if(S.dues)S.dues.cat=cat;rDues();rAttend(curMatch());
+  if(S.dues)S.dues.cat=cat;dRe();
   w(()=>S.dues?db.doc('boards/cfg_dues').update({['cat.'+k]:v||firebase.firestore.FieldValue.delete(),at:Date.now()}):dWrite({cat}))});
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-dact]');if(!b||!S.me||!admin())return;const a=b.dataset.dact;const t=dCur();
+  const b=e.target.closest('[data-dact]');if(!b||!S.me||!admin())return;const a=b.dataset.dact;
   if(a==='set'){S.dSet=!S.dSet;return rDues()}
-  if(a==='term'){S.dTerm=b.dataset.id;rDues();return rAttend(curMatch())}
-  if(a==='pay'){const k=b.dataset.k;const p=dPaid(t,k);const m=S.members[k];
-    if(p&&!confirm(`${m?m.name:''} 님을 미납으로 되돌릴까요?`))return;
-    if(S.dues){const P=S.dues.paid=S.dues.paid||{};P[t.id]=P[t.id]||{};if(p)delete P[t.id][k];else P[t.id][k]=Date.now();rDues();rAttend(curMatch())}
-    return w(()=>S.dues?db.doc('boards/cfg_dues').update({[`paid.${t.id}.${k}`]:p?firebase.firestore.FieldValue.delete():Date.now(),at:Date.now()}):dWrite({paid:{[t.id]:{[k]:Date.now()}}}),p?'미납으로 바꿨어요.':'납부로 표시했어요.')}
-  if(a==='setsave'){const T=dTerms().map(x=>x.id===t.id?Object.assign({},x,{title:norm($('#dsTitle').value)||x.title,due:$('#dsDue').value||'',fee:{A:+$('#dsFA').value||0,B:+$('#dsFB').value||0,C:+$('#dsFC').value||0}}):x);
+  if(a==='year'){S.dYear=b.dataset.y;return dRe()}
+  if(a==='pay'){const k=b.dataset.k;const t=dHalves()[+b.dataset.h];if(!t)return;const p=dPaid(t,k);const m=S.members[k];
+    if(p&&!confirm(`${m?m.name:''} 님의 ${t.title} 회비를 미납으로 되돌릴까요?`))return;
+    const needT=!dStored().some(x=>x.id===t.id);
+    if(S.dues){const P=S.dues.paid=S.dues.paid||{};P[t.id]=P[t.id]||{};if(p)delete P[t.id][k];else P[t.id][k]=Date.now();dRe()}
+    return w(async()=>{if(needT)await dWrite({terms:dTermsWith([t])});
+      if(S.dues&&!needT)await db.doc('boards/cfg_dues').update({[`paid.${t.id}.${k}`]:p?firebase.firestore.FieldValue.delete():Date.now(),at:Date.now()});
+      else await dWrite({paid:{[t.id]:{[k]:p?firebase.firestore.FieldValue.delete():Date.now()}}})},p?'미납으로 바꿨어요.':'납부로 표시했어요.')}
+  if(a==='setsave'){const fee={A:+$('#dsFA').value||0,B:+$('#dsFB').value||0,C:+$('#dsFC').value||0};const H=dHalves();
+    const T=dTermsWith([Object.assign({},H[0],{due:$('#dsDue1').value||'',fee}),Object.assign({},H[1],{due:$('#dsDue2').value||'',fee:Object.assign({},fee)})]);
     const ok=await w(()=>dWrite({terms:T}),'회비 설정을 저장했어요.');if(ok){S.dSet=false;rDues()}return}
-  if(a==='newterm'){const T=dTerms();const last=T[T.length-1];const m=/^(\d{4}) 상반기$/.exec(last.title),m2=/^(\d{4}) 하반기$/.exec(last.title);
-    const title=m?`${m[1]} 하반기`:m2?`${+m2[1]+1} 상반기`:'새 회비 기간';const id='t'+Date.now();
-    if(!confirm(`'${title}' 회비 기간을 새로 만들까요? (금액은 지금과 같게 시작해요)`))return;
-    const ok=await w(()=>dWrite({terms:[...T,{id,title,due:'',fee:Object.assign({},last.fee)}]}),'새 회비 기간을 만들었어요.');if(ok){S.dTerm=id;S.dSet=true;rDues()}}
+  if(a==='newyear'){const Y=dYears();const ny=String(+Y[Y.length-1]+1);if(!confirm(`${ny}년 회비(상반기·하반기)를 추가할까요? 금액은 지금과 같게 시작해요.`))return;
+    const fee=Object.assign({},dHalves()[0].fee||DEF_FEE);
+    const ok=await w(()=>dWrite({terms:dTermsWith([{id:ny+'-1',title:ny+' 상반기',due:'',fee},{id:ny+'-2',title:ny+' 하반기',due:'',fee:Object.assign({},fee)}])}),`${ny}년 회비를 추가했어요.`);if(ok){S.dYear=ny;S.dSet=true;rDues()}}
 });
+
 }
 </script>
 </body>
